@@ -1,0 +1,25 @@
+{
+  "name": "kaya-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KAYA wear shop website with admin dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:css": "tailwindcss -i styles/input.css -o public/css/app.css --minify",
+    "watch:css": "tailwindcss -i styles/input.css -o public/css/app.css --watch"
+  },
+  "dependencies": {
+    "cloudinary": "^2.11.0",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.0",
+    "mongoose": "^9.13.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

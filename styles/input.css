@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@source "../public/**/*.{html,js}";
+
+@theme {
+  --color-beige: #eadfcf;
+  --color-cream: #f6f0e6;
+  --color-sand: #cdb79c;
+  --color-caramel: #9a7355;
+  --color-brown: #5b3a29;
+  --color-ink: #332016;
+  --font-display: 'Cormorant Garamond', 'Amiri', Georgia, serif;
+  --font-sans: 'Jost', 'Tajawal', system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body { @apply bg-cream text-ink font-light; }
+  :focus-visible { outline: 1.5px solid var(--color-caramel); outline-offset: 3px; }
+}
+
+@layer components {
+  .btn { @apply inline-block cursor-pointer rounded-full border border-brown bg-brown px-8 py-3 text-cream transition hover:bg-ink disabled:opacity-50; }
+  .btn-line { @apply bg-transparent text-brown hover:bg-brown hover:text-cream; }
+  .arch { border-radius: 999px 999px 8px 8px; }
+  .field { @apply w-full border-0 border-b border-caramel bg-transparent py-2; }
+  .dfield { @apply w-full rounded-lg border border-sand bg-white px-3 py-2 text-sm; }
+  .dbtn { @apply cursor-pointer rounded-lg bg-brown px-4 py-2 text-sm font-medium text-cream transition hover:bg-ink disabled:opacity-50; }
+  .dbtn-line { @apply bg-white text-brown ring-1 ring-sand hover:bg-beige; }
+  .dbtn-red { @apply bg-white text-red-800 ring-1 ring-red-200 hover:bg-red-50; }
+}

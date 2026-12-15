@@ -1,0 +1,261 @@
+{
+  "categories": [
+    {
+      "id": "pyjama",
+      "ar": "بيجامات",
+      "en": "Pyjamas",
+      "cover": "/img/a31c.jpg",
+      "order": 0
+    },
+    {
+      "id": "veste",
+      "ar": "فيستات",
+      "en": "Jackets",
+      "cover": "/img/b00.jpg",
+      "order": 1
+    },
+    {
+      "id": "jupe",
+      "ar": "تنانير وسراويل",
+      "en": "Skirts & trousers",
+      "cover": "/img/a32.jpg",
+      "order": 2
+    },
+    {
+      "id": "interieur",
+      "ar": "ملابس البيت",
+      "en": "Loungewear",
+      "cover": "",
+      "order": 3
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "categoryId": "pyjama",
+      "ar": "سروال بيجامة كارو",
+      "en": "Plaid pyjama pants",
+      "colorAr": "أسود وأبيض",
+      "colorEn": "Black and white",
+      "price": null,
+      "image": "/img/a31c.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": true,
+      "images": [
+        "/img/a31c.jpg"
+      ]
+    },
+    {
+      "id": "p2",
+      "categoryId": "pyjama",
+      "ar": "سروال بيجامة كارو",
+      "en": "Plaid pyjama pants",
+      "colorAr": "أزرق وبيج",
+      "colorEn": "Blue and beige",
+      "price": null,
+      "image": "/img/a00t.jpg",
+      "visible": true,
+      "featured": false,
+      "hero": false,
+      "images": [
+        "/img/a00t.jpg"
+      ]
+    },
+    {
+      "id": "p3",
+      "categoryId": "pyjama",
+      "ar": "سروال بيجامة كارو",
+      "en": "Plaid pyjama pants",
+      "colorAr": "أحمر وأزرق",
+      "colorEn": "Red and blue",
+      "price": null,
+      "image": "/img/a01t.jpg",
+      "visible": true,
+      "featured": false,
+      "hero": false,
+      "images": [
+        "/img/a01t.jpg"
+      ]
+    },
+    {
+      "id": "p4",
+      "categoryId": "pyjama",
+      "ar": "سروال بيجامة كارو",
+      "en": "Plaid pyjama pants",
+      "colorAr": "أحمر وأسود",
+      "colorEn": "Red and black",
+      "price": null,
+      "image": "/img/b22t.jpg",
+      "visible": true,
+      "featured": false,
+      "hero": false,
+      "images": [
+        "/img/b22t.jpg"
+      ]
+    },
+    {
+      "id": "p5",
+      "categoryId": "veste",
+      "ar": "ترانش كوت",
+      "en": "Trench coat",
+      "colorAr": "كارو صغير",
+      "colorEn": "Small check",
+      "price": null,
+      "image": "/img/a02.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a02.jpg"
+      ]
+    },
+    {
+      "id": "p6",
+      "categoryId": "veste",
+      "ar": "ترانش كوت",
+      "en": "Trench coat",
+      "colorAr": "قصير بحزام",
+      "colorEn": "Short, belted",
+      "price": null,
+      "image": "/img/a22.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a22.jpg"
+      ]
+    },
+    {
+      "id": "p7",
+      "categoryId": "veste",
+      "ar": "معطف رمادي",
+      "en": "Grey coat",
+      "colorAr": "رمادي",
+      "colorEn": "Grey",
+      "price": null,
+      "image": "/img/b01.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/b01.jpg"
+      ]
+    },
+    {
+      "id": "p8",
+      "categoryId": "jupe",
+      "ar": "تنورة منقطة",
+      "en": "Polka dot skirt",
+      "colorAr": "أسود، بني، أبيض",
+      "colorEn": "Black, brown, white",
+      "price": null,
+      "image": "/img/a32.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a32.jpg"
+      ]
+    },
+    {
+      "id": "p9",
+      "categoryId": "jupe",
+      "ar": "تنورة منقطة",
+      "en": "Polka dot skirt",
+      "colorAr": "بني",
+      "colorEn": "Brown",
+      "price": null,
+      "image": "/img/b02.jpg",
+      "visible": true,
+      "featured": false,
+      "hero": false,
+      "images": [
+        "/img/b02.jpg"
+      ]
+    },
+    {
+      "id": "p10",
+      "categoryId": "jupe",
+      "ar": "تنورة منقطة",
+      "en": "Polka dot skirt",
+      "colorAr": "أبيض",
+      "colorEn": "White",
+      "price": null,
+      "image": "/img/a21.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a21.jpg"
+      ]
+    },
+    {
+      "id": "p11",
+      "categoryId": "jupe",
+      "ar": "تنورة منقطة",
+      "en": "Polka dot skirt",
+      "colorAr": "بني",
+      "colorEn": "Brown",
+      "price": null,
+      "image": "/img/a11.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a11.jpg"
+      ]
+    },
+    {
+      "id": "p12",
+      "categoryId": "jupe",
+      "ar": "تنورة منقطة",
+      "en": "Polka dot skirt",
+      "colorAr": "أبيض",
+      "colorEn": "White",
+      "price": null,
+      "image": "/img/a12.jpg",
+      "visible": true,
+      "featured": true,
+      "hero": false,
+      "images": [
+        "/img/a12.jpg"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": "f1",
+      "image": "/img/f3.jpg",
+      "ar": "سروال كارو أحمر",
+      "en": "Red plaid pants"
+    },
+    {
+      "id": "f2",
+      "image": "/img/f5.jpg",
+      "ar": "ترانش كوت كارو",
+      "en": "Check trench coat"
+    },
+    {
+      "id": "f3",
+      "image": "/img/f2.jpg",
+      "ar": "سروال كارو أسود وأبيض",
+      "en": "Black and white plaid pants"
+    },
+    {
+      "id": "f4",
+      "image": "/img/f4.jpg",
+      "ar": "تنورة منقطة، من إسطنبول",
+      "en": "Polka dot skirt, in Istanbul"
+    },
+    {
+      "id": "f5",
+      "image": "/img/f1.jpg",
+      "ar": "سروال كارو أحمر",
+      "en": "Red plaid pants"
+    }
+  ],
+  "orders": [],
+  "nextOrder": 1001,
+  "heroImage": null
+}
