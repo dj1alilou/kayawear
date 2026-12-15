@@ -59,13 +59,22 @@ function clearHeroes(keep) {
   Product.updateMany({ _id: { $ne: keep._id } }, { $set: { hero: false } }).exec();
 }
 
+// accept either data URLs (new uploads) or already-stored URLs (Cloudinary/local)
+function resolveImages(urls) {
+  return urls.map((u) => {
+    const str = String(u);
+    if (/^data:image\//.test(str)) return saveImage(str);
+    return str;
+  });
+}
+
 router.post('/products', async (req, res) => {
   const fields = productFields(req.body);
   if (!fields.images || fields.images.length === 0) fail('Add a photo');
   const cat = await Category.findOne({ id: fields.categoryId });
   if (!cat) fail('Choose a category');
   const product = new Product({ ...fields });
-  product.images = await Promise.all(fields.images.map(saveImage));
+  product.images = await Promise.all(resolveImages(fields.images));
   product.image = product.images[0] || null;
   await product.save();
   if (product.hero) await clearHeroes(product);
@@ -77,7 +86,7 @@ router.put('/products/:id', async (req, res) => {
   if (!product) fail('That item no longer exists');
   const fields = productFields(req.body);
   const oldImages = product.images || [];
-  const newImages = await Promise.all((fields.images || []).map(saveImage));
+  const newImages = await Promise.all(resolveImages(fields.images || []));
   const keep = new Set(newImages);
   oldImages.forEach((p) => { if (!keep.has(p)) dropImage(p); });
   product.images = newImages;
