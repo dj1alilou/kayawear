@@ -10,7 +10,7 @@ const same = (a, b) => crypto.timingSafeEqual(
 
 function cookie(value, maxAge) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-  return `kaya_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
+  return `kaya_session=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
 function login(res, password) {

@@ -7,7 +7,7 @@ const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Prod
 let D = null, tab = 'overview', orderFilter = 'all';
 
 async function api(method, url, body) {
-  const r = await fetch('/api/admin' + url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch('/api/admin' + url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && url !== '/login') { showLogin(); throw new Error('Please log in'); }
   if (!r.ok) throw new Error(j.error || 'Request failed');
