@@ -1,6 +1,7 @@
 /* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). */
 console.log('admin.js loaded');
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUS = { new: 'New', confirmed: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 const BADGE = { new: 'bg-amber-100 text-amber-900', confirmed: 'bg-sky-100 text-sky-900', shipped: 'bg-violet-100 text-violet-900', delivered: 'bg-emerald-100 text-emerald-900', cancelled: 'bg-stone-200 text-stone-700' };
@@ -19,14 +20,45 @@ function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = f
 const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message); } };
 
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
-$('#lf').onsubmit = (e) => { console.log('login form submit intercepted'); e.preventDefault(); run(async () => { $('#lerr').textContent = ''; try { await api('POST', '/login', { password: $('#pw').value }); } catch (err) { $('#lerr').textContent = err.message; throw err; } $('#pw').value = ''; await boot(); }); };
-$('#logout').onclick = () => run(async () => { await api('POST', '/logout'); showLogin(); });
 
 async function boot() {
   console.log('boot: starting');
   try { D = await api('GET', '/data'); console.log('boot: got data', D); } catch (e) { console.error('boot: error', e); return; }
   $('#login').hidden = true; $('#app').hidden = false; render();
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('DOMContentLoaded, attaching handlers');
+  attachFormHandler();
+});
+
+function attachFormHandler() {
+  const form = document.getElementById('lf');
+  if (!form) {
+    console.error('Login form not found!');
+    return;
+  }
+  console.log('Login form found, attaching submit handler');
+  form.addEventListener('submit', (e) => {
+    console.log('login form submit intercepted via addEventListener');
+    e.preventDefault();
+    run(async () => {
+      const pw = document.getElementById('pw');
+      const lerr = document.getElementById('lerr');
+      lerr.textContent = '';
+      try {
+        await api('POST', '/login', { password: pw.value });
+      } catch (err) {
+        lerr.textContent = err.message;
+        throw err;
+      }
+      pw.value = '';
+      await boot();
+    });
+  });
+  console.log('Submit handler attached');
+}
+
 const cat = (id) => D.categories.find((c) => c.id === id);
 const money = (n) => (n == null ? '-' : n.toLocaleString('en-US') + ' DA');
 const when = (iso) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
@@ -100,7 +132,7 @@ function categories() {
     <div class="p-3"><div class="font-medium">${esc(c.en)}</div><div class="text-xs text-caramel">${D.products.filter((p) => p.categoryId === c.id).length} pieces</div>
     <div class="mt-3 flex gap-2"><button data-ce="${c.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-cd="${c.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('')}</div>`;
   document.querySelectorAll('[data-ce]').forEach((b) => (b.onclick = () => categoryForm(cat(b.dataset.ce))));
-  document.querySelectorAll('[data-cd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/categories/' + b.dataset.cd); D.categories = D.categories.filter((c) => c.id !== b.dataset.cd); render(); }, 'Category deleted')));
+  document.queryquestAll('[data-cd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/categories/' + b.dataset.cd); D.categories = D.categories.filter((c) => c.id !== b.dataset.cd); render(); }, 'Category deleted')));
 }
 
 function feedback() {
@@ -122,7 +154,6 @@ function multiPhotoField(currents) {
   pickedImgs = currents || [];
   return `<div class="text-sm">Photos<div class="mt-1 flex flex-wrap gap-2">${(currents || []).map((src) => photo(src, 'size-11 rounded-lg')).join('')}<input id="phm" type="file" accept="image/jpeg,image/png,image/webp" multiple class="text-xs"></div></div>`;
 }
-// shrink big phone photos in the browser so uploads stay small and fast
 function readPhoto(file) {
   return new Promise((resolve, reject) => {
     const img = new Image(), url = URL.createObjectURL(file);
