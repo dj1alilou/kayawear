@@ -1,4 +1,5 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). */
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216 */
+console.log('ADMIN.JS LOADED - v20241216');
 console.log('admin.js loaded');
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
