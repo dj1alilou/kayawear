@@ -1,4 +1,4 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-6 */
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-7 */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -164,15 +164,17 @@ function readPhoto(file) {
 }
 function openForm(html, onSave) {
   // errors go inside the dialog: a page toast is hidden under the modal backdrop
-  $('#df').innerHTML = html + `<p id="ferr" class="text-sm text-red-700" role="alert"></p><div class="flex justify-end gap-2"><button type="button" id="dc" class="dbtn dbtn-line">Cancel</button><button type="button" class="dbtn">Save</button></div>`;
+  $('#df').innerHTML = html + `<p id="ferr" class="text-sm text-red-700" role="alert"></p><div class="flex justify-end gap-2"><button type="button" id="dc" class="dbtn dbtn-line">Cancel</button><button type="submit" class="dbtn">Save</button></div>`;
   $('#dc').onclick = () => $('#dlg').close();
   const ph = $('#ph');
-  if (ph) ph.onchange = () => run(async () => { picked = ph.files[0] ? await readPhoto(ph.files[0]) : ''; });
+  if (ph) ph.onchange = async () => { try { picked = ph.files[0] ? await readPhoto(ph.files[0]) : ''; } catch (err) { $('#ferr').textContent = err.message; } };
   const phm = $('#phm');
-  if (phm) phm.onchange = () => run(async () => {
-    pickedImgs = [];
-    for (const f of Array.from(phm.files)) pickedImgs.push(await readPhoto(f));
-  });
+  if (phm) phm.onchange = async () => {
+    try {
+      pickedImgs = [];
+      for (const f of Array.from(phm.files)) pickedImgs.push(await readPhoto(f));
+    } catch (err) { $('#ferr').textContent = err.message; }
+  };
   $('#df').onsubmit = async (e) => { e.preventDefault(); try { await onSave(); $('#dlg').close(); render(); toast('Saved'); } catch (err) { $('#ferr').textContent = err.message; } };
   $('#dlg').showModal();
 }
