@@ -97,7 +97,7 @@ let fi = 0, sx = null, swiped = false;
 const flow = $('#flow');
 const mod = (n) => (n + data.feedback.length) % data.feedback.length;
 function buildFlow() {
-  flow.innerHTML = data.feedback.map((f) => `<button type="button" class="arch absolute left-1/2 top-2 h-[390px] w-[220px] -ml-[110px] cursor-pointer border border-sand bg-beige p-[7px] transition duration-700 sm:h-[470px] sm:w-[270px] sm:-ml-[135px]"><img src="${esc(f.image)}" alt="" class="arch size-full object-cover" style="pointer-events:none"></button>`).join('');
+  flow.innerHTML = data.feedback.map((f) => `<button type="button" class="absolute left-1/2 top-2 h-[390px] w-[220px] -ml-[110px] cursor-pointer overflow-hidden rounded-xl transition duration-700 sm:h-[470px] sm:w-[270px] sm:-ml-[135px]"><img src="${esc(f.image)}" alt="" class="size-full object-cover" style="pointer-events:none"></button>`).join('');
   [...flow.children].forEach((c, i) => (c.onclick = () => { if (swiped) return; if (i === fi) openViewer(); else { fi = i; showFlow(); } }));
   fi = 0; showFlow();
 }
