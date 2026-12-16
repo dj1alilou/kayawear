@@ -26,8 +26,11 @@ function ensureDb() {
 ensureDb().catch(() => { /* next DB-backed request retries */ });
 app.use(async (req, res, next) => {
   // login/logout only check the env password, and the static page shell
-  // needs no database either -- neither should 503 while MongoDB is down
-  const needsDb = req.path.startsWith('/api/') && req.path !== '/api/admin/login' && req.path !== '/api/admin/logout';
+  // needs no database either -- neither should 503 while MongoDB is down.
+  // Read-only catalog/wilayas also skip the DB check; their route handlers
+  // serve static fallback data when MongoDB is unavailable.
+  const readOnlyCatalog = req.method === 'GET' && (req.path === '/api/catalog' || req.path === '/api/wilayas');
+  const needsDb = req.path.startsWith('/api/') && !readOnlyCatalog && req.path !== '/api/admin/login' && req.path !== '/api/admin/logout';
   if (!needsDb) return next();
   try { await ensureDb(); next(); } catch (e) { res.status(503).json({ error: 'Database unavailable' }); }
 });
