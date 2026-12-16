@@ -33,30 +33,29 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function attachFormHandler() {
-  const form = document.getElementById('lf');
-  if (!form) {
-    console.error('Login form not found!');
+  const btn = document.getElementById('loginBtn');
+  const pw = document.getElementById('pw');
+  const lerr = document.getElementById('lerr');
+  if (!btn || !pw || !lerr) {
+    console.error('Login elements not found!');
     return;
   }
-  console.log('Login form found, attaching submit handler');
-  form.addEventListener('submit', (e) => {
-    console.log('login form submit intercepted via addEventListener');
-    e.preventDefault();
+  console.log('Login button found, attaching click handler');
+  btn.addEventListener('click', () => {
+    console.log('Login button clicked');
     run(async () => {
-      const pw = document.getElementById('pw');
-      const lerr = document.getElementById('lerr');
       lerr.textContent = '';
       try {
-        await api('POST', '/login', { password: pw.value });
+        await api('POST', '/login', { password: document.getElementById('pw').value });
       } catch (err) {
-        lerr.textContent = err.message;
+        document.getElementById('lerr').textContent = err.message;
         throw err;
       }
-      pw.value = '';
+      document.getElementById('pw').value = '';
       await boot();
     });
   });
-  console.log('Submit handler attached');
+  console.log('Login button click handler attached');
 }
 
 const cat = (id) => D.categories.find((c) => c.id === id);
