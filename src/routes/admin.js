@@ -1,5 +1,5 @@
 const express = require('express');
-const { Category, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage } = require('../store');
+const { Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage } = require('../store');
 const { limit } = require('../auth');
 const { fail, text } = require('../validate');
 
@@ -33,14 +33,15 @@ router.post('/logout', (req, res) => { require('../auth').logout(res); res.json(
 router.use(require('../auth').requireAdmin);
 
 router.get('/data', ah(async (req, res) => {
-  const [categories, products, feedback, orders, heroImage] = await Promise.all([
+  const [categories, wilayas, products, feedback, orders, heroImage] = await Promise.all([
     Category.find().sort({ order: 1 }).lean(),
+    Wilaya.find().sort({ name: 1 }).lean(),
     Product.find().lean(),
     Feedback.find().lean(),
     Order.find().lean(),
     getHeroImage(),
   ]);
-  res.json({ categories, products, feedback, orders, heroImage });
+  res.json({ categories, wilayas, products, feedback, orders, heroImage });
 }));
 
 router.put('/hero', ah(async (req, res) => {
@@ -58,6 +59,13 @@ function productFields(body) {
   const price = body.price === '' || body.price == null ? null : Number(body.price);
   if (price !== null && !(Number.isInteger(price) && price >= 0 && price <= 10000000)) fail('Price must be a whole number in DA');
   const en = text(body.en, 'English name');
+  const sizes = Array.isArray(body.sizes) ? body.sizes : [];
+  const cleanSizes = sizes.map((s) => {
+    const name = text(s.name, 'Size', 40);
+    const stock = Number(s.stock);
+    if (!Number.isInteger(stock) || stock < 0 || stock > 1000000) fail('Stock must be a whole number');
+    return { name, stock };
+  });
   return {
     categoryId: body.categoryId,
     en,
@@ -65,6 +73,7 @@ function productFields(body) {
     colorEn: text(body.colorEn, 'Color', 40, false),
     colorAr: text(body.colorAr, 'Arabic color', 40, false) || text(body.colorEn, 'Color', 40, false),
     price,
+    sizes: cleanSizes,
     visible: body.visible !== false,
     featured: body.featured === true,
     hero: body.hero === true,
@@ -156,6 +165,40 @@ router.delete('/categories/:id', ah(async (req, res) => {
   if (!c) fail('That item no longer exists');
   await Category.deleteOne({ _id: c._id });
   await dropImage(c.cover);
+  res.json({ ok: true });
+}));
+
+/* ---------- wilayas + delivery prices ---------- */
+function wilayaFields(body) {
+  const name = text(body.name, 'Wilaya name', 60);
+  const deliveryPrice = body.deliveryPrice === '' || body.deliveryPrice == null ? 0 : Number(body.deliveryPrice);
+  if (!Number.isInteger(deliveryPrice) || deliveryPrice < 0 || deliveryPrice > 1000000) fail('Delivery price must be a whole number in DA');
+  return { name, deliveryPrice };
+}
+
+router.get('/wilayas', ah(async (req, res) => {
+  const wilayas = await Wilaya.find().sort({ name: 1 }).lean();
+  res.json(wilayas);
+}));
+
+router.post('/wilayas', ah(async (req, res) => {
+  const w = new Wilaya({ ...wilayaFields(req.body) });
+  await w.save();
+  res.status(201).json(w.toObject());
+}));
+
+router.put('/wilayas/:id', ah(async (req, res) => {
+  const w = await Wilaya.findOne({ id: req.params.id });
+  if (!w) fail('That wilaya no longer exists');
+  Object.assign(w, wilayaFields(req.body));
+  await w.save();
+  res.json(w.toObject());
+}));
+
+router.delete('/wilayas/:id', ah(async (req, res) => {
+  const w = await Wilaya.findOne({ id: req.params.id });
+  if (!w) fail('That wilaya no longer exists');
+  await Wilaya.deleteOne({ _id: w._id });
   res.json({ ok: true });
 }));
 

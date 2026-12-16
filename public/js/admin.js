@@ -4,7 +4,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUS = { new: 'New', confirmed: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 const BADGE = { new: 'bg-amber-100 text-amber-900', confirmed: 'bg-sky-100 text-sky-900', shipped: 'bg-violet-100 text-violet-900', delivered: 'bg-emerald-100 text-emerald-900', cancelled: 'bg-stone-200 text-stone-700' };
-const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['feedback', 'Customer photos']];
+const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['categories', 'Categories'], ['wilayas', 'Delivery prices'], ['feedback', 'Customer photos']];
 let D = null, tab = 'overview', orderFilter = 'all';
 
 async function api(method, url, body) {
@@ -65,7 +65,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
   $('#title').textContent = TABS.find((t) => t[0] === tab)[1];
   $('#actions').innerHTML = '';
-  ({ overview, orders, products, categories, feedback })[tab]();
+  ({ overview, orders, products, categories, wilayas, feedback })[tab]();
   const hbtn = $('#hchange'); if (hbtn) hbtn.onclick = () => heroForm();
 }
 
@@ -99,8 +99,8 @@ function orders() {
   <div class="space-y-3">${list.map((o) => `<article class="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand/50 sm:flex-row sm:items-center">
     ${photo(o.image, 'size-20 shrink-0 rounded-xl')}
     <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><b>#${o.number}</b><span class="font-medium">${esc(o.name)}</span><span class="text-xs text-caramel">${when(o.createdAt)}</span></div>
-      <div class="text-sm">${esc(o.productName)}${o.color ? ' · ' + esc(o.color) : ''}${o.size ? ' · ' + esc(o.size) : ''}${o.price ? ' · ' + money(o.price) : ''}</div>
-      <div class="text-sm text-caramel">${esc(o.wilaya)} · <a class="font-medium text-brown underline" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div></div>
+      <div class="text-sm">${esc(o.productName)}${o.color ? ' · ' + esc(o.color) : ''}${o.size ? ' · ' + esc(o.size) : ''}${o.quantity ? ' · ' + o.quantity + '×' : ''}${o.price ? ' · ' + money(o.price) : ''}${o.deliveryPrice ? ' · del. ' + money(o.deliveryPrice) : ''}${o.total ? ' · total ' + money(o.total) : ''}</div>
+      <div class="text-sm text-caramel">${esc(o.wilaya)}${o.commune ? ', ' + esc(o.commune) : ''} · <a class="font-medium text-brown underline" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div></div>
     <div class="flex items-center gap-2"><select data-os="${o.id}" class="dfield w-auto">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <button data-od="${o.id}" class="dbtn dbtn-red" aria-label="Delete order ${o.number}">Delete</button></div></article>`).join('') || '<p class="rounded-2xl bg-white p-8 text-center text-caramel">No orders here.</p>'}</div>`;
   document.querySelectorAll('[data-of]').forEach((b) => (b.onclick = () => { orderFilter = b.dataset.of; render(); }));
@@ -114,7 +114,7 @@ function products() {
   $('#view').innerHTML = `<div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">${D.products.map((p) => `<article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand/50 ${p.visible ? '' : 'opacity-60'}">
     ${photo(p.image, 'aspect-[3/3.6] w-full')}
     <div class="p-3"><div class="truncate font-medium">${esc(p.en)}</div><div class="truncate text-xs text-caramel">${esc(p.colorEn)} · ${esc(cat(p.categoryId)?.en || '')}</div>
-    <div class="mt-1 text-sm">${p.price ? money(p.price) : '<span class="text-caramel">No price</span>'}${p.visible ? '' : ' · hidden'}${p.hero ? ' · Hero' : ''}</div>
+    <div class="mt-1 text-sm">${p.price ? money(p.price) : '<span class="text-caramel">No price</span>'}${p.sizes?.length ? ` · sizes: ${p.sizes.map((s) => `${s.name} ${s.stock}`).join(', ')}` : ''}${p.visible ? '' : ' · hidden'}${p.hero ? ' · Hero' : ''}</div>
     <div class="mt-3 flex gap-2"><button data-pe="${p.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-pd="${p.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('') || '<p class="col-span-full rounded-2xl bg-white p-8 text-center text-caramel">No pieces yet. Press "Add a piece".</p>'}</div>`;
   document.querySelectorAll('[data-pe]').forEach((b) => (b.onclick = () => productForm(D.products.find((p) => p.id === b.dataset.pe))));
   document.querySelectorAll('[data-pd]').forEach((b) => (b.onclick = () => { if (b.dataset.sure) run(async () => { await api('DELETE', '/products/' + b.dataset.pd); D.products = D.products.filter((p) => p.id !== b.dataset.pd); render(); }, 'Piece deleted'); else { b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(render, 3000); } }));
@@ -128,6 +128,24 @@ function categories() {
     <div class="mt-3 flex gap-2"><button data-ce="${c.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-cd="${c.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('')}</div>`;
   document.querySelectorAll('[data-ce]').forEach((b) => (b.onclick = () => categoryForm(cat(b.dataset.ce))));
   document.querySelectorAll('[data-cd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/categories/' + b.dataset.cd); D.categories = D.categories.filter((c) => c.id !== b.dataset.cd); render(); }, 'Category deleted')));
+}
+
+function wilayas() {
+  $('#actions').innerHTML = '<button id="add" class="dbtn">Add a wilaya</button>';
+  $('#add').onclick = () => wilayaForm();
+  $('#view').innerHTML = `<div class="grid grid-cols-2 gap-4 md:grid-cols-4">${D.wilayas.map((w) => `<article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand/50"><div class="p-3"><div class="font-medium">${esc(w.name)}</div><div class="text-xs text-caramel">Delivery ${money(w.deliveryPrice)}</div>
+    <div class="mt-3 flex gap-2"><button data-we="${w.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-wd="${w.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('')}</div>`;
+  document.querySelectorAll('[data-we]').forEach((b) => (b.onclick = () => wilayaForm(D.wilayas.find((w) => w.id === b.dataset.we))));
+  document.querySelectorAll('[data-wd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/wilayas/' + b.dataset.wd); D.wilayas = D.wilayas.filter((w) => w.id !== b.dataset.wd); render(); }, 'Wilaya deleted')));
+}
+
+function wilayaForm(w) {
+  openForm(`<h2 class="font-display text-2xl font-semibold">${w ? 'Edit wilaya' : 'New wilaya'}</h2>${input('wn', 'Wilaya name (English)', w?.name, 'required maxlength=60')}${input('wdp', 'Delivery price in DA', w?.deliveryPrice ?? '', 'type=number min=0 step=1 inputmode=numeric')}`,
+  async () => {
+    const body = { name: $('#wn').value, deliveryPrice: $('#wdp').value };
+    if (w) Object.assign(w, await api('PUT', '/wilayas/' + w.id, body)); else D.wilayas.push(await api('POST', '/wilayas', body));
+    D.wilayas.sort((a, b) => a.name.localeCompare(b.name));
+  });
 }
 
 function feedback() {
@@ -187,18 +205,36 @@ function openForm(html, onSave) {
 
 function productForm(p) {
   const opts = D.categories.map((c) => `<option value="${c.id}" ${p && p.categoryId === c.id ? 'selected' : ''}>${esc(c.en)}</option>`).join('');
+  let sizeCount = (p?.sizes || []).length;
+  const szRows = (p?.sizes || []).map((s, i) => `<div class="size-row flex gap-2">${input('sz' + i, 'Size', s.name, 'required maxlength=40')}${input('st' + i, 'Stock', s.stock, 'type=number min=0')}<button type="button" data-rm="${i}" class="dbtn dbtn-red" aria-label="Remove size">×</button></div>`).join('');
   openForm(`<h2 class="font-display text-2xl font-semibold">${p ? 'Edit piece' : 'New piece'}</h2>
     ${multiPhotoField(p?.images || [])}
     <label class="block text-sm">Category<select id="pc" class="dfield mt-1">${opts}</select></label>
     <div class="grid grid-cols-2 gap-3">${input('pe', 'Name (English)', p?.en, 'required maxlength=80')}${input('pa', 'Name (Arabic)', p?.ar, 'dir=rtl maxlength=80')}${input('pce', 'Color (English)', p?.colorEn, 'maxlength=40')}${input('pca', 'Color (Arabic)', p?.colorAr, 'dir=rtl maxlength=40')}</div>
     ${input('pp', 'Price in DA (optional)', p?.price ?? '', 'type=number min=0 step=1 inputmode=numeric')}
+    <label class="block text-sm">Available sizes & stock<div class="mt-1 flex flex-col gap-2" id="szlist">${szRows || '<span class="text-xs text-caramel">No sizes yet</span>'}</div><button type="button" id="asz" class="dbtn dbtn-line w-auto mt-1">Add a size</button></label>
     <label class="flex items-center gap-2 text-sm"><input id="pv" type="checkbox" ${!p || p.visible ? 'checked' : ''}> Show on the shop</label>
     <label class="flex items-center gap-2 text-sm"><input id="pf" type="checkbox" ${p?.featured ? 'checked' : ''}> Show in the turning collection at the top</label>
     <label class="flex items-center gap-2 text-sm"><input id="hh" type="checkbox" ${p?.hero ? 'checked' : ''}> Use as the hero picture</label>`,
   async () => {
-    const body = { categoryId: $('#pc').value, en: $('#pe').value, ar: $('#pa').value, colorEn: $('#pce').value, colorAr: $('#pca').value, price: $('#pp').value, visible: $('#pv').checked, featured: $('#pf').checked, hero: $('#hh').checked, images: pickedImgs };
+    const body = { categoryId: $('#pc').value, en: $('#pe').value, ar: $('#pa').value, colorEn: $('#pce').value, colorAr: $('#pca').value, price: $('#pp').value, visible: $('#pv').checked, featured: $('#pf').checked, hero: $('#hh').checked, images: pickedImgs, sizes: [] };
+    $('#df').querySelectorAll('.size-row').forEach((row) => {
+      const name = row.querySelector('[id^="sz"]').value;
+      const stock = Number(row.querySelector('[id^="st"]').value);
+      if (!name) throw new Error('Size is required');
+      if (!Number.isInteger(stock) || stock < 0) throw new Error('Stock must be a whole number');
+      body.sizes.push({ name, stock });
+    });
     if (p) Object.assign(p, await api('PUT', '/products/' + p.id, body)); else D.products.unshift(await api('POST', '/products', body));
   });
+  const asz = $('#asz');
+  const szlist = $('#szlist');
+  if (asz) asz.onclick = () => {
+    const i = sizeCount++;
+    szlist.insertAdjacentHTML('beforeend', `<div class="size-row flex gap-2">${input('sz' + i, 'Size', '', 'required maxlength=40')}${input('st' + i, 'Stock', '', 'type=number min=0')}<button type="button" class="dbtn dbtn-red" aria-label="Remove size">×</button></div>`);
+    szlist.lastElementChild.querySelector('button').onclick = (e) => e.currentTarget.closest('.size-row').remove();
+  };
+  if (szlist) szlist.onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.size-row').remove(); };
 }
 function categoryForm(c) {
   openForm(`<h2 class="font-display text-2xl font-semibold">${c ? 'Edit category' : 'New category'}</h2>${photoField(c?.cover)}

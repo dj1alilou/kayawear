@@ -4,6 +4,7 @@ const { v2: cloudinary } = require('cloudinary');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const WILAYAS_TEXT = require('../public/js/wilayas');
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/kaya-store';
 
@@ -20,10 +21,16 @@ const categorySchema = new mongoose.Schema({
   ar: String, en: String, cover: String, order: Number,
 }, { timestamps: true });
 
+const wilayaSchema = new mongoose.Schema({
+  id: { type: String, unique: true, default: id },
+  name: String, deliveryPrice: { type: Number, default: 0 },
+}, { timestamps: true });
+
 const productSchema = new mongoose.Schema({
   id: { type: String, unique: true, default: id },
   categoryId: String, ar: String, en: String, colorAr: String, colorEn: String,
   price: Number, image: String, images: [String],
+  sizes: [{ name: String, stock: { type: Number, default: 0 } }],
   visible: { type: Boolean, default: true },
   featured: { type: Boolean, default: false },
   hero: { type: Boolean, default: false },
@@ -37,14 +44,16 @@ const feedbackSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
   id: { type: String, unique: true, default: id },
   number: Number, createdAt: String, status: String,
-  name: String, phone: String, wilaya: String,
+  name: String, phone: String, wilaya: String, commune: String,
   productId: String, productName: String, image: String,
-  price: Number, color: String, size: String, deliveryMethod: String,
+  price: Number, color: String, size: String, quantity: { type: Number, default: 1 },
+  deliveryMethod: String, deliveryPrice: { type: Number, default: 0 }, total: Number,
 }, { timestamps: true });
 
 const settingsSchema = new mongoose.Schema({ heroImage: String });
 
 const Category = mongoose.model('Category', categorySchema);
+const Wilaya = mongoose.model('Wilaya', wilayaSchema);
 const Product = mongoose.model('Product', productSchema);
 const Feedback = mongoose.model('Feedback', feedbackSchema);
 const Order = mongoose.model('Order', orderSchema);
@@ -75,6 +84,10 @@ async function connect() {
   }
   const s = await Settings.countDocuments();
   if (s === 0) await Settings.create({});
+  const w = await Wilaya.countDocuments();
+  if (w === 0) {
+    await Wilaya.insertMany(WILAYAS_TEXT.map((n, i) => ({ id: String(i + 1).padStart(2, '0'), name: n, deliveryPrice: 0 })));
+  }
 }
 
 function saveImage(dataUrl) {
@@ -120,4 +133,4 @@ async function setHeroImage(url) {
   return s.heroImage;
 }
 
-module.exports = { connect, Category, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage };
+module.exports = { connect, Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage };

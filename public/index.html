@@ -65,10 +65,13 @@
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fN"></span><input id="n" class="field" required maxlength="80" autocomplete="name"></label>
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fT"></span><input id="tel" class="field" type="tel" required dir="ltr" pattern="0[5-7][0-9 ]{8,12}" placeholder="05 / 06 / 07" autocomplete="tel"></label>
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fW"></span><select id="w" class="field" required></select></label>
+    <label class="flex min-w-0 flex-col text-brown"><span data-t="fM"></span><input id="m" class="field" required maxlength="80"></label>
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fP"></span><select id="prod" class="field" required></select></label>
-    <label class="flex min-w-0 flex-col text-brown"><span data-t="fC"></span><input id="c" class="field" maxlength="40"></label>
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fS"></span><input id="size" class="field" maxlength="60"></label>
+    <label class="flex min-w-0 flex-col text-brown"><span data-t="fQ"></span><input id="q" class="field" type="number" min="1" value="1"></label>
+    <label class="flex min-w-0 flex-col text-brown"><span data-t="fC"></span><input id="c" class="field" maxlength="40"></label>
     <label class="flex min-w-0 flex-col text-brown"><span data-t="fD"></span><select id="dm" class="field" required><option value="">Choose</option><option value="home">Home</option><option value="office">Office</option></select></label>
+    <div id="osm" class="sm:col-span-2 text-center"></div>
     <button class="btn sm:col-span-2" id="send" data-t="fB"></button>
     <p id="msg" class="text-center sm:col-span-2" role="status" hidden></p>
   </form>

@@ -23,10 +23,10 @@ if (introEl) {
   else { document.body.style.overflow = 'hidden'; setTimeout(hideIntro, 2300); introEl.onclick = hideIntro; }
 }
 const T = {
-  ar: { nCat: 'الأقسام', nCol: 'القطع', nFb: 'آراء الزبائن', nOrd: 'اطلبي الآن', intro: 'قطع مختارة بذوق، تصلك أينما كنت في 58 ولاية.', see: 'اكتشفي الأقسام', catH: 'تسوقي حسب القسم', catP: 'اختاري القسم لتشاهدي قطعه.', back: 'كل الأقسام', colH: 'قطعنا', colP: 'اضغطي على أي قطعة لإضافتها إلى طلبك.', all: 'الكل', one: 'قطعة', many: 'قطع', soon: 'قريباً', soonP: 'قطع جديدة في التحضير', fbH: 'رأيكم يهمنا', fbP: 'زبائننا بقطع KAYA. اسحبي، ثم اضغطي على الصورة.', want: 'أريد هذه القطعة', howH: 'كيف تطلبين', s1: 'اختاري قطعتك', s1p: 'من هنا أو من منشوراتنا على إنستغرام.', s2: 'املئي الاستمارة', s2p: 'نستلم طلبك مباشرة ونتصل بك لتأكيده.', s3: 'استلمي طردك', s3p: 'التوصيل متوفر إلى 58 ولاية.', ordH: 'طلبك', ordP: 'نؤكد السعر والمقاسات معك بالهاتف.', fN: 'الاسم الكامل', fT: 'رقم الهاتف', fW: 'الولاية', fP: 'القطعة', fC: 'اللون', fD: 'طريقة التوصيل', fS: 'المقاس (أو الطول والوزن)', fB: 'أرسلي الطلب', choose: 'اختاري ولايتك', sending: 'جارٍ الإرسال...', done: 'وصلنا طلبك رقم', done2: 'سنتصل بك قريباً.', err: 'تعذر إرسال الطلب. حاولي مجدداً.', ship: 'التوصيل إلى 58 ولاية', da: 'دج' },
-  en: { nCat: 'Categories', nCol: 'Pieces', nFb: 'Feedback', nOrd: 'Order now', intro: 'Carefully chosen pieces, delivered to all 58 wilayas.', see: 'Discover the categories', catH: 'Shop by category', catP: 'Choose a category to see its pieces.', back: 'All categories', colH: 'Our pieces', colP: 'Tap a piece to add it to your order.', all: 'All', one: 'piece', many: 'pieces', soon: 'Coming soon', soonP: 'New pieces are on the way', fbH: 'Your feedback', fbP: 'Our customers in KAYA. Swipe, then tap a photo.', want: 'I want this one', howH: 'How to order', s1: 'Pick your piece', s1p: 'From here or from our Instagram posts.', s2: 'Fill in the form', s2p: 'We receive your order right away and call you to confirm.', s3: 'Receive your parcel', s3p: 'We deliver to all 58 wilayas.', ordH: 'Your order', ordP: 'We confirm the price and sizes with you by phone.', fN: 'Full name', fT: 'Phone number', fW: 'Wilaya', fP: 'Item', fC: 'Color', fD: 'Delivery method', fS: 'Size (or height and weight)', fB: 'Send my order', choose: 'Choose your wilaya', sending: 'Sending...', done: 'We received your order number', done2: 'We will call you soon.', err: 'The order could not be sent. Please try again.', ship: 'Delivery to 58 wilayas', da: 'DA' },
+  ar: { nCat: 'الأقسام', nCol: 'القطع', nFb: 'آراء الزبائن', nOrd: 'اطلبي الآن', intro: 'قطع مختارة بذوق، تصلك أينما كنت في 58 ولاية.', see: 'اكتشفي الأقسام', catH: 'تسوقي حسب القسم', catP: 'اختاري القسم لتشاهدي قطعه.', back: 'كل الأقسام', colH: 'قطعنا', colP: 'اضغطي على أي قطعة لإضافتها إلى طلبك.', all: 'الكل', one: 'قطعة', many: 'قطع', soon: 'قريباً', soonP: 'قطع جديدة في التحضير', fbH: 'رأيكم يهمنا', fbP: 'زبائننا بقطع KAYA. اسحبي، ثم اضغطي على الصورة.', want: 'أريد هذه القطعة', howH: 'كيف تطلبين', s1: 'اختاري قطعتك', s1p: 'من هنا أو من منشوراتنا على إنستغرام.', s2: 'املئي الاستمارة', s2p: 'نستلم طلبك مباشرة ونتصل بك لتأكيده.', s3: 'استلمي طردك', s3p: 'التوصيل متوفر إلى 58 ولاية.', ordH: 'طلبك', ordP: 'نؤكد السعر والمقاسات معك بالهاتف.', fN: 'الاسم الكامل', fT: 'رقم الهاتف', fW: 'الولاية', fM: 'بلدية الولاية', fP: 'القطعة', fC: 'اللون', fD: 'طريقة التوصيل', fS: 'المقاس (أو الطول والوزن)', fQ: 'الكمية', fB: 'أرسلي الطلب', choose: 'اختاري ولايتك', sending: 'جارٍ الإرسال...', done: 'وصلنا طلبك رقم', done2: 'سنتصل بك قريباً.', err: 'تعذر إرسال الطلب. حاولي مجدداً.', ship: 'التوصيل إلى 58 ولاية', da: 'دج' },
+  en: { nCat: 'Categories', nCol: 'Pieces', nFb: 'Feedback', nOrd: 'Order now', intro: 'Carefully chosen pieces, delivered to all 58 wilayas.', see: 'Discover the categories', catH: 'Shop by category', catP: 'Choose a category to see its pieces.', back: 'All categories', colH: 'Our pieces', colP: 'Tap a piece to add it to your order.', all: 'All', one: 'piece', many: 'pieces', soon: 'Coming soon', soonP: 'New pieces are on the way', fbH: 'Your feedback', fbP: 'Our customers in KAYA. Swipe, then tap a photo.', want: 'I want this one', howH: 'How to order', s1: 'Pick your piece', s1p: 'From here or from our Instagram posts.', s2: 'Fill in the form', s2p: 'We receive your order right away and call you to confirm.', s3: 'Receive your parcel', s3p: 'We deliver to all 58 wilayas.', ordH: 'Your order', ordP: 'We confirm the price and sizes with you by phone.', fN: 'Full name', fT: 'Phone number', fW: 'Wilaya', fM: 'Commune', fP: 'Item', fC: 'Color', fD: 'Delivery method', fS: 'Size (or height and weight)', fQ: 'Quantity', fB: 'Send my order', choose: 'Choose your wilaya', sending: 'Sending...', done: 'We received your order number', done2: 'We will call you soon.', err: 'The order could not be sent. Please try again.', ship: 'Delivery to 58 wilayas', da: 'DA' },
 };
-let L = 'en', data = { categories: [], products: [], feedback: [] }; let selCat = null;
+let L = 'en', data = { categories: [], products: [], feedback: [], wilayas: [] }; let selCat = null;
 const li = () => (L === 'ar' ? 0 : 1);
 const name = (o) => (L === 'ar' ? o.ar : o.en);
 const price = (p) => (p.price ? `${p.price.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US')} ${T[L].da}` : '');
@@ -101,7 +101,23 @@ function renderForm() {
   $('#prod').innerHTML = data.products.map((x) => `<option value="${esc(x.id)}">${esc(name(x))} (${esc(L === 'ar' ? x.colorAr : x.colorEn)})</option>`).join('');
   $('#w').value = w;
   if (p) $('#prod').value = p;
+  orderSum();
 }
+
+const fmt = (n) => n.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US');
+function orderSum() {
+  const p = data.products.find((x) => x.id === $('#prod').value);
+  const w = data.wilayas.find((x) => x.name === $('#w').value);
+  const q = Math.max(1, Number($('#q').value) || 1);
+  const price = (p && p.price != null) ? p.price : 0;
+  const del = (w && w.deliveryPrice != null) ? w.deliveryPrice : 0;
+  const el = $('#osm');
+  if (!$('#w').value || !$('#prod').value) { el.textContent = ''; return; }
+  el.textContent = `${T[L].fP}: ${fmt(price)} ${T[L].da} × ${q} · ${T[L].fD}: ${fmt(del)} ${T[L].da} · Total: ${fmt(price * q + del)} ${T[L].da}`;
+}
+$('#prod').onchange = orderSum;
+$('#w').onchange = orderSum;
+$('#q').onchange = orderSum;
 
 function applyLang() {
   document.documentElement.lang = L;
@@ -120,7 +136,7 @@ $('#f').onsubmit = async (e) => {
   try {
     const r = await fetch('/api/orders', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: $('#n').value, phone: $('#tel').value, wilaya: $('#w').value, productId: $('#prod').value, color: $('#c').value, size: $('#size').value, deliveryMethod: $('#dm').value }),
+      body: JSON.stringify({ name: $('#n').value, phone: $('#tel').value, wilaya: $('#w').value, commune: $('#m').value, productId: $('#prod').value, color: $('#c').value, size: $('#size').value, quantity: $('#q').value, deliveryMethod: $('#dm').value }),
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
@@ -188,3 +204,4 @@ addEventListener('resize', () => { buildRing(); showFlow(); });
 addEventListener('scroll', () => $('#nav').classList.toggle('bg-cream/90', scrollY > 30) || $('#nav').classList.toggle('backdrop-blur', scrollY > 30), { passive: true });
 
 fetch('/api/catalog').then((r) => r.json()).then((d) => { data = d; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = data.products.find((p) => p.hero && p.visible) || data.products.find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
+fetch('/api/wilayas').then((r) => r.json()).then((ws) => { data.wilayas = ws; renderForm(); });
