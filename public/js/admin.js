@@ -8,6 +8,7 @@ const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Prod
 let D = null, tab = 'overview', orderFilter = 'all';
 
 async function api(method, url, body) {
+  console.log('api call:', method, url);
   const r = await fetch('/api/admin' + url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && url !== '/login') { showLogin(); throw new Error('Please log in'); }
@@ -18,7 +19,7 @@ function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = f
 const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message); } };
 
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
-$('#lf').onsubmit = (e) => { console.log('login form submit'); e.preventDefault(); run(async () => { $('#lerr').textContent = ''; try { await api('POST', '/login', { password: $('#pw').value }); } catch (err) { $('#lerr').textContent = err.message; throw err; } $('#pw').value = ''; await boot(); }); };
+$('#lf').onsubmit = (e) => { console.log('login form submit intercepted'); e.preventDefault(); run(async () => { $('#lerr').textContent = ''; try { await api('POST', '/login', { password: $('#pw').value }); } catch (err) { $('#lerr').textContent = err.message; throw err; } $('#pw').value = ''; await boot(); }); };
 $('#logout').onclick = () => run(async () => { await api('POST', '/logout'); showLogin(); });
 
 async function boot() {
