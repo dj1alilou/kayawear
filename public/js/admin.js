@@ -1,6 +1,4 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-4 */
-console.log('>>> ADMIN.JS LOADED - v20241216-4 <<<');
-console.log('admin.js loaded');
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-5 */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,7 +8,6 @@ const TABS = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Prod
 let D = null, tab = 'overview', orderFilter = 'all';
 
 async function api(method, url, body) {
-  console.log('api call:', method, url);
   const r = await fetch('/api/admin' + url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && url !== '/login') { showLogin(); throw new Error('Please log in'); }
@@ -23,41 +20,39 @@ const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e)
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
 
 async function boot() {
-  console.log('boot: starting');
-  try { D = await api('GET', '/data'); console.log('boot: got data', D); } catch (e) { console.error('boot: error', e); return; }
+  try { D = await api('GET', '/data'); } catch (e) { return; }
   $('#login').hidden = true; $('#app').hidden = false; render();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOMContentLoaded, attaching handlers');
-  attachFormHandler();
-});
-
+// This script sits after the login form in admin.html, so the elements exist
+// already; the readyState check only guards a future async/defer move.
+// login (also what Enter in the password field triggers)
 function attachFormHandler() {
-  const btn = document.getElementById('loginBtn');
-  const pw = document.getElementById('pw');
-  const lerr = document.getElementById('lerr');
-  if (!btn || !pw || !lerr) {
-    console.error('Login elements not found!', { btn, pw, lerr });
-    return;
-  }
-  console.log('Login button found, attaching click handler');
-  btn.addEventListener('click', () => {
-    console.log('Login button clicked');
+  const form = document.getElementById('lf');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); // stay on the page; native fallback is a real POST to /api/admin/login
+    const lerr = document.getElementById('lerr');
     run(async () => {
       lerr.textContent = '';
       try {
         await api('POST', '/login', { password: document.getElementById('pw').value });
       } catch (err) {
-        document.getElementById('lerr').textContent = err.message;
+        lerr.textContent = err.message;
         throw err;
       }
       document.getElementById('pw').value = '';
       await boot();
     });
   });
-  console.log('Login button click handler attached');
+  // native (no-JS) form POST gone wrong lands back here with ?error=1
+  if (new URLSearchParams(location.search).get('error') === '1') {
+    document.getElementById('lerr').textContent = 'Wrong password';
+    history.replaceState(null, '', location.pathname);
+  }
 }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachFormHandler);
+else attachFormHandler();
 
 const cat = (id) => D.categories.find((c) => c.id === id);
 const money = (n) => (n == null ? '-' : n.toLocaleString('en-US') + ' DA');
@@ -222,4 +217,4 @@ function heroForm() {
   });
 }
 
-boot().then(() => { console.log('boot completed, D:', D); if (!D) showLogin(); });
+boot().then(() => { if (!D) showLogin(); });

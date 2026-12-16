@@ -10,16 +10,17 @@
 </head>
 <body class="min-h-screen bg-[#f3ece1] font-sans text-ink">
 
-<!-- login -->
+<!-- login: a real form so Enter submits and login still works if JS fails.
+     admin.js intercepts the submit and POSTs JSON instead of navigating. -->
   <div id="login" class="grid min-h-screen place-items-center p-5" hidden>
-    <div class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl ring-1 ring-sand/60">
+    <form id="lf" method="post" action="/api/admin/login" class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl ring-1 ring-sand/60">
       <img src="/img/logo.png" alt="KAYA wear" class="mx-auto mb-6 w-40">
       <h1 class="mb-1 text-center font-display text-3xl font-semibold">Dashboard</h1>
       <p class="mb-6 text-center text-sm text-caramel">Enter the owner password</p>
-      <label class="mb-4 block text-sm">Password<input id="pw" type="password" class="dfield mt-1" required autocomplete="current-password" autofocus></label>
+      <label class="mb-4 block text-sm">Password<input id="pw" name="password" type="password" class="dfield mt-1" required autocomplete="current-password" autofocus></label>
       <p id="lerr" class="mb-3 text-sm text-red-700" role="alert"></p>
-      <button id="loginBtn" type="button" class="dbtn w-full py-3">Log in</button>
-    </div>
+      <button id="loginBtn" type="submit" class="dbtn w-full py-3">Log in</button>
+    </form>
   </div>
 
 <!-- app -->
@@ -48,7 +49,7 @@
 </dialog>
 <div id="toast" class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2 text-sm text-cream shadow-lg" hidden></div>
 
-<script src="/js/wilayas.js?v=20241216-4"></script>
-<script src="/js/admin.js?v=20241216-4"></script>
+<script src="/js/wilayas.js?v=20241216-5"></script>
+<script src="/js/admin.js?v=20241216-5"></script>
 </body>
 </html>

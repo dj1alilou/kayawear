@@ -5,14 +5,23 @@ const { fail, text } = require('../validate');
 
 const router = express.Router();
 router.use(express.json({ limit: '8mb' }));
+// the login <form> submits urlencoded when JS does not intercept it
+router.use(express.urlencoded({ extended: false, limit: '8mb' }));
 
 router.post('/login', (req, res) => {
-  if (!require('../auth').login(res, req.body && req.body.password)) return res.status(401).json({ error: 'Wrong password' });
+  const isForm = req.is('application/x-www-form-urlencoded');
+  if (!require('../auth').login(res, req.body && req.body.password)) {
+    if (isForm) return res.redirect('/admin?error=1');
+    return res.status(401).json({ error: 'Wrong password' });
+  }
+  if (isForm) return res.redirect('/admin');
   res.json({ ok: true });
 });
 
+// a browser landing here directly (typed URL, stale form, prefetch) gets the
+// dashboard instead of a 405; fetch() POSTs above are unaffected
 router.get('/login', (req, res) => {
-  res.status(405).json({ error: 'Method not allowed. Use POST to login.' });
+  res.redirect('/admin');
 });
 
 router.post('/logout', (req, res) => { require('../auth').logout(res); res.json({ ok: true }); });
