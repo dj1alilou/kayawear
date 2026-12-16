@@ -1,4 +1,4 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-7 */
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-8 */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -145,9 +145,11 @@ function photoField(current) {
   picked = '';
   return `<div class="text-sm">Photo<div class="mt-1 flex items-center gap-3">${photo(current, 'size-20 rounded-xl')}<input id="ph" type="file" accept="image/jpeg,image/png,image/webp" class="text-xs"></div></div>`;
 }
+const thumbHtml = (src, i) => `<span class="relative inline-block"><img src="${esc(src)}" alt="" class="size-14 rounded-lg object-cover"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}" class="absolute -right-1.5 -top-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-ink text-xs leading-none text-cream">×</button></span>`;
+function renderThumbs() { const el = $('#phmPrev'); if (el) el.innerHTML = pickedImgs.map(thumbHtml).join('') || '<span class="text-xs text-caramel">No photos yet</span>'; }
 function multiPhotoField(currents) {
-  pickedImgs = currents || [];
-  return `<div class="text-sm">Photos<div class="mt-1 flex flex-wrap gap-2">${(currents || []).map((src) => photo(src, 'size-11 rounded-lg')).join('')}<input id="phm" type="file" accept="image/jpeg,image/png,image/webp" multiple class="text-xs"></div></div>`;
+  pickedImgs = [...(currents || [])];
+  return `<div class="text-sm">Photos <span class="text-xs text-caramel">(select several at once; the first one is the cover shown in the shop grid; tap × to remove)</span><div class="mt-1 flex flex-wrap items-center gap-2"><span id="phmPrev" class="flex flex-wrap gap-2">${pickedImgs.map(thumbHtml).join('') || '<span class="text-xs text-caramel">No photos yet</span>'}</span><input id="phm" type="file" accept="image/jpeg,image/png,image/webp" multiple class="text-xs"></div></div>`;
 }
 function readPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -169,12 +171,16 @@ function openForm(html, onSave) {
   const ph = $('#ph');
   if (ph) ph.onchange = async () => { try { picked = ph.files[0] ? await readPhoto(ph.files[0]) : ''; } catch (err) { $('#ferr').textContent = err.message; } };
   const phm = $('#phm');
-  if (phm) phm.onchange = async () => {
-    try {
-      pickedImgs = [];
-      for (const f of Array.from(phm.files)) pickedImgs.push(await readPhoto(f));
-    } catch (err) { $('#ferr').textContent = err.message; }
-  };
+  if (phm) {
+    phm.onchange = async () => {
+      try {
+        for (const f of Array.from(phm.files)) pickedImgs.push(await readPhoto(f)); // append: keep existing photos
+        phm.value = ''; // allow picking the same files again
+        renderThumbs();
+      } catch (err) { $('#ferr').textContent = err.message; }
+    };
+    $('#phmPrev').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (!b) return; pickedImgs.splice(+b.dataset.rm, 1); renderThumbs(); };
+  }
   $('#df').onsubmit = async (e) => { e.preventDefault(); try { await onSave(); $('#dlg').close(); render(); toast('Saved'); } catch (err) { $('#ferr').textContent = err.message; } };
   $('#dlg').showModal();
 }

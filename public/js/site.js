@@ -47,15 +47,26 @@ function choose(id) {
   $('#order').scrollIntoView();
 }
 
+let modalProd = null;
 function showProductModal(id) {
   const p = data.products.find((x) => x.id === id);
   if (!p) return;
+  modalProd = p;
   $('#picModalTitle').textContent = name(p);
   const imgs = p.images && p.images.length ? p.images : [p.image];
-  $('#picModalImgs').innerHTML = imgs.map((src) => `<div class="max-h-[70svh]"><img src="${esc(src)}" alt="" class="max-h-[70svh] object-contain"></div>`).join('');
+  const main = $('#picMain'), thumbs = $('#picThumbs');
+  const show = (i) => {
+    main.src = imgs[i];
+    [...thumbs.children].forEach((b, j) => b.classList.toggle('ring-2', j === i));
+  };
+  thumbs.innerHTML = imgs.length > 1
+    ? imgs.map((src, i) => `<button type="button" data-i="${i}" aria-label="Photo ${i + 1}" class="size-16 cursor-pointer overflow-hidden rounded-lg transition hover:opacity-80"><img src="${esc(src)}" alt="" class="size-full object-cover" loading="lazy"></button>`).join('')
+    : '';
+  thumbs.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => show(+b.dataset.i)));
+  show(0);
   $('#picModal').hidden = false;
 }
-$('#picOrder').onclick = () => { $('#picModal').hidden = true; $('#order').scrollIntoView(); };
+$('#picOrder').onclick = () => { $('#picModal').hidden = true; if (modalProd) choose(modalProd.id); else $('#order').scrollIntoView(); };
 
 function renderForm() {
   const w = $('#w').value, p = $('#prod').value;
