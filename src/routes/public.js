@@ -54,7 +54,6 @@ router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), ah(async 
     productName: product.en,
     image: product.image,
     price: product.price,
-    color: text(body.color, 'Color', 40, false),
     size,
     quantity,
     deliveryMethod: body.deliveryMethod,

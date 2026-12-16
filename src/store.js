@@ -28,7 +28,7 @@ const wilayaSchema = new mongoose.Schema({
 
 const productSchema = new mongoose.Schema({
   id: { type: String, unique: true, default: id },
-  categoryId: String, ar: String, en: String, colorAr: String, colorEn: String,
+  categoryId: String, en: String,
   price: Number, image: String, images: [String],
   sizes: [{ name: String, stock: { type: Number, default: 0 } }],
   visible: { type: Boolean, default: true },
@@ -46,7 +46,7 @@ const orderSchema = new mongoose.Schema({
   number: Number, createdAt: String, status: String,
   name: String, phone: String, wilaya: String, commune: String,
   productId: String, productName: String, image: String,
-  price: Number, color: String, size: String, quantity: { type: Number, default: 1 },
+  price: Number, size: String, quantity: { type: Number, default: 1 },
   deliveryMethod: String, deliveryPrice: { type: Number, default: 0 }, total: Number,
 }, { timestamps: true });
 

@@ -28,7 +28,7 @@ const T = {
 };
 let L = 'en', data = { categories: [], products: [], feedback: [], wilayas: [] }; let selCat = null;
 const li = () => (L === 'ar' ? 0 : 1);
-const name = (o) => (L === 'ar' ? o.ar : o.en);
+const name = (o) => o.en;
 const price = (p) => (p.price ? `${p.price.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US')} ${T[L].da}` : '');
 const brand = $('img[alt="KAYA wear"]').src;
 
@@ -42,7 +42,6 @@ function renderCats() {
       + list.map((p) => `<button class="cursor-pointer rounded-md bg-cream p-2 pb-4 text-center transition hover:-translate-y-1.5 hover:shadow-xl" data-id="${esc(p.id)}">
       <span class="block aspect-[3/3.9] overflow-hidden rounded-sm"><img src="${esc(p.image)}" alt="" loading="lazy" class="size-full object-cover"></span>
       <b class="mt-3 block font-display text-xl font-medium leading-tight">${esc(name(p))}</b>
-      <small class="text-caramel">${esc(L === 'ar' ? p.colorAr : p.colorEn)}</small>
       ${p.price ? `<div class="mt-1 text-sm text-brown">${esc(price(p))}</div>` : ''}</button>`).join('')
       || '<p class="text-brown">No pieces in this category.</p>';
     const back = $('#catBack');
@@ -66,7 +65,6 @@ function choose(id) {
   const p = data.products.find((x) => x.id === id);
   if (!p) return;
   $('#prod').value = id;
-  $('#c').value = L === 'ar' ? p.colorAr : p.colorEn;
   $('#msg').hidden = true;
   $('#order').scrollIntoView();
 }
@@ -136,7 +134,7 @@ $('#f').onsubmit = async (e) => {
   try {
     const r = await fetch('/api/orders', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: $('#n').value, phone: $('#tel').value, wilaya: $('#w').value, commune: $('#m').value, productId: $('#prod').value, color: $('#c').value, size: $('#size').value, quantity: $('#q').value, deliveryMethod: $('#dm').value }),
+      body: JSON.stringify({ name: $('#n').value, phone: $('#tel').value, wilaya: $('#w').value, commune: $('#m').value, productId: $('#prod').value, size: $('#size').value, quantity: $('#q').value, deliveryMethod: $('#dm').value }),
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);

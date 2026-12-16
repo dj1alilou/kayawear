@@ -54,8 +54,6 @@ router.put('/hero', ah(async (req, res) => {
 /* ---------- products ---------- */
 function productFields(body) {
   if (!body.categoryId) fail('Choose a category');
-  // validate category exists
-  // (async check done in route)
   const price = body.price === '' || body.price == null ? null : Number(body.price);
   if (price !== null && !(Number.isInteger(price) && price >= 0 && price <= 10000000)) fail('Price must be a whole number in DA');
   const en = text(body.en, 'English name');
@@ -69,9 +67,6 @@ function productFields(body) {
   return {
     categoryId: body.categoryId,
     en,
-    ar: text(body.ar, 'Arabic name', 80, false) || en,
-    colorEn: text(body.colorEn, 'Color', 40, false),
-    colorAr: text(body.colorAr, 'Arabic color', 40, false) || text(body.colorEn, 'Color', 40, false),
     price,
     sizes: cleanSizes,
     visible: body.visible !== false,
