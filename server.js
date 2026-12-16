@@ -11,8 +11,26 @@ if (password.length < 8) {
 
 const store = require('./src/store');
 const app = express();
-const dbReady = store.connect().then(() => console.log('MongoDB connected')).catch((e) => { console.error('MongoDB connection failed:', e.message); throw e; });
-app.use(async (req, res, next) => { try { await dbReady; next(); } catch (e) { res.status(503).json({ error: 'Database unavailable' }); } });
+// Single-flight DB connection that retries after a failure: one transient
+// MongoDB blip at cold start must not wedge this instance returning 503 for
+// every request until it is recycled.
+let dbReady = null;
+function ensureDb() {
+  if (!dbReady) {
+    dbReady = store.connect()
+      .then(() => console.log('MongoDB connected'))
+      .catch((e) => { console.error('MongoDB connection failed:', e.message); dbReady = null; throw e; });
+  }
+  return dbReady;
+}
+ensureDb().catch(() => { /* next DB-backed request retries */ });
+app.use(async (req, res, next) => {
+  // login/logout only check the env password, and the static page shell
+  // needs no database either -- neither should 503 while MongoDB is down
+  const needsDb = req.path.startsWith('/api/') && req.path !== '/api/admin/login' && req.path !== '/api/admin/logout';
+  if (!needsDb) return next();
+  try { await ensureDb(); next(); } catch (e) { res.status(503).json({ error: 'Database unavailable' }); }
+});
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 
