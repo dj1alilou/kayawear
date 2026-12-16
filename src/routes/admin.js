@@ -11,6 +11,10 @@ router.post('/login', (req, res) => {
   res.json({ ok: true });
 });
 
+router.get('/login', (req, res) => {
+  res.status(405).json({ error: 'Method not allowed. Use POST to login.' });
+});
+
 router.post('/logout', (req, res) => { require('../auth').logout(res); res.json({ ok: true }); });
 
 router.use(require('../auth').requireAdmin);
