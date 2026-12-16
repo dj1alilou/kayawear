@@ -18,11 +18,12 @@ function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = f
 const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message); } };
 
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
-$('#lf').onsubmit = (e) => { e.preventDefault(); run(async () => { $('#lerr').textContent = ''; try { await api('POST', '/login', { password: $('#pw').value }); } catch (err) { $('#lerr').textContent = err.message; throw err; } $('#pw').value = ''; await boot(); }); };
+$('#lf').onsubmit = (e) => { console.log('login form submit'); e.preventDefault(); run(async () => { $('#lerr').textContent = ''; try { await api('POST', '/login', { password: $('#pw').value }); } catch (err) { $('#lerr').textContent = err.message; throw err; } $('#pw').value = ''; await boot(); }); };
 $('#logout').onclick = () => run(async () => { await api('POST', '/logout'); showLogin(); });
 
 async function boot() {
-  try { D = await api('GET', '/data'); } catch { return; }
+  console.log('boot: starting');
+  try { D = await api('GET', '/data'); console.log('boot: got data', D); } catch (e) { console.error('boot: error', e); return; }
   $('#login').hidden = true; $('#app').hidden = false; render();
 }
 const cat = (id) => D.categories.find((c) => c.id === id);
