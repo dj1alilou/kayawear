@@ -1,4 +1,4 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-5 */
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-6 */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,7 +163,8 @@ function readPhoto(file) {
   });
 }
 function openForm(html, onSave) {
-  $('#df').innerHTML = html + `<div class="flex justify-end gap-2"><button type="button" id="dc" class="dbtn dbtn-line">Cancel</button><button type="button" class="dbtn">Save</button></div>`;
+  // errors go inside the dialog: a page toast is hidden under the modal backdrop
+  $('#df').innerHTML = html + `<p id="ferr" class="text-sm text-red-700" role="alert"></p><div class="flex justify-end gap-2"><button type="button" id="dc" class="dbtn dbtn-line">Cancel</button><button type="button" class="dbtn">Save</button></div>`;
   $('#dc').onclick = () => $('#dlg').close();
   const ph = $('#ph');
   if (ph) ph.onchange = () => run(async () => { picked = ph.files[0] ? await readPhoto(ph.files[0]) : ''; });
@@ -172,7 +173,7 @@ function openForm(html, onSave) {
     pickedImgs = [];
     for (const f of Array.from(phm.files)) pickedImgs.push(await readPhoto(f));
   });
-  $('#df').onsubmit = (e) => { e.preventDefault(); run(async () => { await onSave(); $('#dlg').close(); render(); }, 'Saved'); };
+  $('#df').onsubmit = async (e) => { e.preventDefault(); try { await onSave(); $('#dlg').close(); render(); toast('Saved'); } catch (err) { $('#ferr').textContent = err.message; } };
   $('#dlg').showModal();
 }
 

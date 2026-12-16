@@ -4,6 +4,10 @@ const { limit } = require('../auth');
 const { fail, text } = require('../validate');
 
 const router = express.Router();
+// Express 4 ignores rejected promises from async handlers -- the unhandled
+// rejection kills the process and the client gets no response at all.
+// ah() forwards them to the error middleware (which sends err.status/message).
+const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 router.use(express.json({ limit: '8mb' }));
 // the login <form> submits urlencoded when JS does not intercept it
 router.use(express.urlencoded({ extended: false, limit: '8mb' }));
@@ -28,7 +32,7 @@ router.post('/logout', (req, res) => { require('../auth').logout(res); res.json(
 
 router.use(require('../auth').requireAdmin);
 
-router.get('/data', async (req, res) => {
+router.get('/data', ah(async (req, res) => {
   const [categories, products, feedback, orders, heroImage] = await Promise.all([
     Category.find().sort({ order: 1 }).lean(),
     Product.find().lean(),
@@ -37,14 +41,14 @@ router.get('/data', async (req, res) => {
     getHeroImage(),
   ]);
   res.json({ categories, products, feedback, orders, heroImage });
-});
+}));
 
-router.put('/hero', async (req, res) => {
+router.put('/hero', ah(async (req, res) => {
   if (!req.body || !req.body.photo) fail('Add a photo');
   const image = await saveImage(req.body.photo);
   const heroImage = await setHeroImage(image);
   res.json({ image: heroImage });
-});
+}));
 
 /* ---------- products ---------- */
 function productFields(body) {
@@ -69,7 +73,7 @@ function productFields(body) {
 }
 
 function clearHeroes(keep) {
-  Product.updateMany({ _id: { $ne: keep._id } }, { $set: { hero: false } }).exec();
+  return Product.updateMany({ _id: { $ne: keep._id } }, { $set: { hero: false } }).exec();
 }
 
 // accept either data URLs (new uploads) or already-stored URLs (Cloudinary/local)
@@ -81,7 +85,7 @@ function resolveImages(urls) {
   });
 }
 
-router.post('/products', async (req, res) => {
+router.post('/products', ah(async (req, res) => {
   const fields = productFields(req.body);
   if (!fields.images || fields.images.length === 0) fail('Add a photo');
   const cat = await Category.findOne({ id: fields.categoryId });
@@ -92,9 +96,9 @@ router.post('/products', async (req, res) => {
   await product.save();
   if (product.hero) await clearHeroes(product);
   res.status(201).json(product.toObject());
-});
+}));
 
-router.put('/products/:id', async (req, res) => {
+router.put('/products/:id', ah(async (req, res) => {
   const product = await Product.findOne({ id: req.params.id });
   if (!product) fail('That item no longer exists');
   const fields = productFields(req.body);
@@ -108,15 +112,15 @@ router.put('/products/:id', async (req, res) => {
   if (product.hero) await clearHeroes(product);
   await product.save();
   res.json(product.toObject());
-});
+}));
 
-router.delete('/products/:id', async (req, res) => {
+router.delete('/products/:id', ah(async (req, res) => {
   const product = await Product.findOne({ id: req.params.id });
   if (!product) fail('That item no longer exists');
   if (product.images) for (const img of product.images) await dropImage(img);
   await Product.deleteOne({ _id: product._id });
   res.json({ ok: true });
-});
+}));
 
 /* ---------- categories ---------- */
 function categoryFields(body) {
@@ -124,19 +128,19 @@ function categoryFields(body) {
   return { en, ar: text(body.ar, 'Arabic name', 40, false) || en, order: Number(body.order) || 0 };
 }
 
-router.get('/categories', async (req, res) => {
+router.get('/categories', ah(async (req, res) => {
   const categories = await Category.find().sort({ order: 1 }).lean();
   res.json(categories);
-});
+}));
 
-router.post('/categories', async (req, res) => {
+router.post('/categories', ah(async (req, res) => {
   const c = new Category({ ...categoryFields(req.body), cover: '' });
   if (req.body.photo) c.cover = await saveImage(req.body.photo);
   await c.save();
   res.status(201).json(c.toObject());
-});
+}));
 
-router.put('/categories/:id', async (req, res) => {
+router.put('/categories/:id', ah(async (req, res) => {
   const c = await Category.findOne({ id: req.params.id });
   if (!c) fail('That item no longer exists');
   const old = c.cover;
@@ -145,53 +149,53 @@ router.put('/categories/:id', async (req, res) => {
   await c.save();
   if (old && old !== c.cover) await dropImage(old);
   res.json(c.toObject());
-});
+}));
 
-router.delete('/categories/:id', async (req, res) => {
+router.delete('/categories/:id', ah(async (req, res) => {
   const c = await Category.findOne({ id: req.params.id });
   if (!c) fail('That item no longer exists');
   await Category.deleteOne({ _id: c._id });
   await dropImage(c.cover);
   res.json({ ok: true });
-});
+}));
 
 /* ---------- feedback ---------- */
-router.post('/feedback', async (req, res) => {
+router.post('/feedback', ah(async (req, res) => {
   const f = new Feedback({ en: text(req.body.en, 'Caption (English)', 80), ar: text(req.body.ar, 'Caption (Arabic)', 80, false) || text(req.body.en, 'Caption (English)', 80), image: '' });
   if (!req.body.photo) fail('Add a photo');
   f.image = await saveImage(req.body.photo);
   await f.save();
   res.status(201).json(f.toObject());
-});
+}));
 
-router.delete('/feedback/:id', async (req, res) => {
+router.delete('/feedback/:id', ah(async (req, res) => {
   const f = await Feedback.findOne({ id: req.params.id });
   if (!f) fail('That item no longer exists');
   await dropImage(f.image);
   await Feedback.deleteOne({ _id: f._id });
   res.json({ ok: true });
-});
+}));
 
 /* ---------- orders ---------- */
-router.get('/orders', async (req, res) => {
+router.get('/orders', ah(async (req, res) => {
   const orders = await Order.find().sort({ createdAt: -1 }).lean();
   res.json(orders);
-});
+}));
 
-router.patch('/orders/:id', async (req, res) => {
+router.patch('/orders/:id', ah(async (req, res) => {
   const order = await Order.findOne({ id: req.params.id });
   if (!order) fail('That item no longer exists');
   if (!['new', 'confirmed', 'shipped', 'delivered', 'cancelled'].includes(req.body.status)) fail('Unknown status');
   order.status = req.body.status;
   await order.save();
   res.json(order.toObject());
-});
+}));
 
-router.delete('/orders/:id', async (req, res) => {
+router.delete('/orders/:id', ah(async (req, res) => {
   const order = await Order.findOne({ id: req.params.id });
   if (!order) fail('That item no longer exists');
   await Order.deleteOne({ _id: order._id });
   res.json({ ok: true });
-});
+}));
 
 module.exports = router;

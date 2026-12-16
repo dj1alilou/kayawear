@@ -5,8 +5,11 @@ const { fail, text } = require('../validate');
 const WILAYA_LIST = require('../../public/js/wilayas');
 
 const router = express.Router();
+// Express 4 ignores rejected promises from async handlers (process dies, no
+// response). ah() forwards them to the error middleware instead.
+const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-router.get('/catalog', async (req, res) => {
+router.get('/catalog', ah(async (req, res) => {
   const [categories, products, feedback, settings] = await Promise.all([
     Category.find().sort({ order: 1 }).lean(),
     Product.find({ visible: true }).lean(),
@@ -14,9 +17,9 @@ router.get('/catalog', async (req, res) => {
     Settings.findOne().lean(),
   ]);
   res.json({ categories, products, feedback, heroImage: settings ? settings.heroImage : null });
-});
+}));
 
-router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), async (req, res) => {
+router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), ah(async (req, res) => {
   const body = req.body || {};
   const product = await Product.findOne({ id: body.productId, visible: true });
   if (!product) fail('Choose a piece');
@@ -45,6 +48,6 @@ router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), async (re
   order.number = 1000 + count + 1;
   await order.save();
   res.status(201).json({ number: order.number });
-});
+}));
 
 module.exports = router;
