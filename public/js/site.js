@@ -96,7 +96,7 @@ $('#picModal').onclick = (e) => { if (e.target.id === 'picModal') closePic(); };
 function renderForm() {
   const w = $('#w').value, p = $('#prod').value;
   $('#w').innerHTML = `<option value="">${T[L].choose}</option>` + WILAYA_LIST.map((n, i) => `<option value="${esc(n)}">${String(i + 1).padStart(2, '0')} - ${esc(n)}</option>`).join('');
-  $('#prod').innerHTML = data.products.map((x) => `<option value="${esc(x.id)}">${esc(name(x))} (${esc(L === 'ar' ? x.colorAr : x.colorEn)})</option>`).join('');
+  $('#prod').innerHTML = data.products.map((x) => `<option value="${esc(x.id)}">${esc(name(x))}</option>`).join('');
   $('#w').value = w;
   if (p) $('#prod').value = p;
   orderSum();
@@ -104,6 +104,7 @@ function renderForm() {
 
 const fmt = (n) => n.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US');
 function orderSum() {
+  if (!data.products || !data.wilayas) return;
   const p = data.products.find((x) => x.id === $('#prod').value);
   const w = data.wilayas.find((x) => x.name === $('#w').value);
   const q = Math.max(1, Number($('#q').value) || 1);
@@ -201,5 +202,5 @@ stage.onpointerup = stage.onpointercancel = () => (drag = false);
 addEventListener('resize', () => { buildRing(); showFlow(); });
 addEventListener('scroll', () => $('#nav').classList.toggle('bg-cream/90', scrollY > 30) || $('#nav').classList.toggle('backdrop-blur', scrollY > 30), { passive: true });
 
-fetch('/api/catalog').then((r) => r.json()).then((d) => { data = d; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = data.products.find((p) => p.hero && p.visible) || data.products.find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
+fetch('/api/catalog').then((r) => r.json()).then((d) => { data = { ...d, wilayas: data.wilayas || [] }; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = data.products.find((p) => p.hero && p.visible) || data.products.find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
 fetch('/api/wilayas').then((r) => r.json()).then((ws) => { data.wilayas = ws; renderForm(); });
