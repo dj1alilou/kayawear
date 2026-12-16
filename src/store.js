@@ -51,7 +51,13 @@ const Order = mongoose.model('Order', orderSchema);
 const Settings = mongoose.model('Settings', settingsSchema);
 
 async function connect() {
-  await mongoose.connect(MONGODB_URI);
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log('MongoDB connected successfully');
+  } catch (e) {
+    console.error('MongoDB connection failed:', e.message);
+    throw e;
+  }
   const count = await Product.countDocuments();
   if (count === 0) {
     try {
