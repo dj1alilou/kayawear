@@ -133,16 +133,17 @@ function categories() {
 function wilayas() {
   $('#actions').innerHTML = '<button id="add" class="dbtn">Add a wilaya</button>';
   $('#add').onclick = () => wilayaForm();
-  $('#view').innerHTML = `<div class="grid grid-cols-2 gap-4 md:grid-cols-4">${D.wilayas.map((w) => `<article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand/50"><div class="p-3"><div class="font-medium">${esc(w.name)}</div><div class="text-xs text-caramel">Delivery ${money(w.deliveryPrice)}</div>
+  $('#view').innerHTML = `<div class="grid grid-cols-2 gap-4 md:grid-cols-4">${D.wilayas.map((w) => `<article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand/50"><div class="p-3"><div class="font-medium">${esc(w.name)}</div><div class="text-xs text-caramel">Home ${money(w.deliveryPrices?.home)} · Office ${money(w.deliveryPrices?.office)}</div>
     <div class="mt-3 flex gap-2"><button data-we="${w.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-wd="${w.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('')}</div>`;
   document.querySelectorAll('[data-we]').forEach((b) => (b.onclick = () => wilayaForm(D.wilayas.find((w) => w.id === b.dataset.we))));
   document.querySelectorAll('[data-wd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/wilayas/' + b.dataset.wd); D.wilayas = D.wilayas.filter((w) => w.id !== b.dataset.wd); render(); }, 'Wilaya deleted')));
 }
 
 function wilayaForm(w) {
-  openForm(`<h2 class="font-display text-2xl font-semibold">${w ? 'Edit wilaya' : 'New wilaya'}</h2>${input('wn', 'Wilaya name (English)', w?.name, 'required maxlength=60')}${input('wdp', 'Delivery price in DA', w?.deliveryPrice ?? '', 'type=number min=0 step=1 inputmode=numeric')}`,
+  const dp = w?.deliveryPrices || { home: 0, office: 0 };
+  openForm(`<h2 class="font-display text-2xl font-semibold">${w ? 'Edit wilaya' : 'New wilaya'}</h2>${input('wn', 'Wilaya name (English)', w?.name, 'required maxlength=60')}${input('wdh', 'Delivery price (Home) in DA', dp.home, 'type=number min=0 step=1 inputmode=numeric')}${input('wdo', 'Delivery price (Office) in DA', dp.office, 'type=number min=0 step=1 inputmode=numeric')}`,
   async () => {
-    const body = { name: $('#wn').value, deliveryPrice: $('#wdp').value };
+    const body = { name: $('#wn').value, deliveryPrices: { home: $('#wdh').value, office: $('#wdo').value } };
     if (w) Object.assign(w, await api('PUT', '/wilayas/' + w.id, body)); else D.wilayas.push(await api('POST', '/wilayas', body));
     D.wilayas.sort((a, b) => a.name.localeCompare(b.name));
   });

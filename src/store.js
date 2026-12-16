@@ -23,7 +23,8 @@ const categorySchema = new mongoose.Schema({
 
 const wilayaSchema = new mongoose.Schema({
   id: { type: String, unique: true, default: id },
-  name: String, deliveryPrice: { type: Number, default: 0 },
+  name: String,
+  deliveryPrices: { home: { type: Number, default: 0 }, office: { type: Number, default: 0 } },
 }, { timestamps: true });
 
 const productSchema = new mongoose.Schema({
@@ -86,7 +87,13 @@ async function connect() {
   if (s === 0) await Settings.create({});
   const w = await Wilaya.countDocuments();
   if (w === 0) {
-    await Wilaya.insertMany(WILAYAS_TEXT.map((n, i) => ({ id: String(i + 1).padStart(2, '0'), name: n, deliveryPrice: 0 })));
+    await Wilaya.insertMany(WILAYAS_TEXT.map((n, i) => ({ id: String(i + 1).padStart(2, '0'), name: n, deliveryPrices: { home: 0, office: 0 } })));
+  } else {
+    // migrate old flat deliveryPrice -> deliveryPrices { home, office }
+    await Wilaya.updateMany(
+      { deliveryPrices: { $exists: false }, deliveryPrice: { $exists: true } },
+      [{ $set: { deliveryPrices: { home: '$deliveryPrice', office: '$deliveryPrice' } } }]
+    );
   }
 }
 

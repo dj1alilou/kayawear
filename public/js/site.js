@@ -119,14 +119,16 @@ function orderSum() {
   const w = data.wilayas.find((x) => x.name === $('#w').value);
   const q = Math.max(1, Number($('#q').value) || 1);
   const price = (p && p.price != null) ? p.price : 0;
-  const del = (w && w.deliveryPrice != null) ? w.deliveryPrice : 0;
+  const dm = $('#dm').value;
+  const del = (w && w.deliveryPrices && w.deliveryPrices[dm] != null) ? w.deliveryPrices[dm] : 0;
   const el = $('#osm');
-  if (!$('#w').value || !$('#prod').value) { el.textContent = ''; return; }
-  el.textContent = `${T[L].fP}: ${fmt(price)} ${T[L].da} × ${q} · ${T[L].fD}: ${fmt(del)} ${T[L].da} · Total: ${fmt(price * q + del)} ${T[L].da}`;
+  if (!$('#w').value || !$('#prod').value || !dm) { el.textContent = ''; return; }
+  el.textContent = `${T[L].fP}: ${fmt(price)} ${T[L].da} × ${q} · ${T[L].fD} (${dm}): ${fmt(del)} ${T[L].da} · Total: ${fmt(price * q + del)} ${T[L].da}`;
 }
 $('#prod').onchange = orderSum;
 $('#w').onchange = () => { renderCommunes(); orderSum(); };
 $('#q').onchange = orderSum;
+$('#dm').onchange = orderSum;
 
 function applyLang() {
   document.documentElement.lang = L;

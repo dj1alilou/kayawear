@@ -21,7 +21,7 @@ router.get('/catalog', ah(async (req, res) => {
 
 router.get('/wilayas', ah(async (req, res) => {
   const wilayas = await Wilaya.find().sort({ name: 1 }).lean();
-  res.json(wilayas.map((w) => ({ id: w.id, name: w.name, deliveryPrice: w.deliveryPrice || 0 })));
+  res.json(wilayas.map((w) => ({ id: w.id, name: w.name, deliveryPrices: w.deliveryPrices || { home: 0, office: 0 } })));
 }));
 
 router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), ah(async (req, res) => {
@@ -38,7 +38,8 @@ router.post('/orders', limit(15, 60), express.json({ limit: '20kb' }), ah(async 
   if (!['home', 'office'].includes(body.deliveryMethod)) fail('Choose a delivery method');
 
   const wilaya = await Wilaya.findOne({ name: body.wilaya }).lean();
-  const deliveryPrice = (wilaya && wilaya.deliveryPrice != null) ? Number(wilaya.deliveryPrice) : 0;
+  const prices = (wilaya && wilaya.deliveryPrices) || { home: 0, office: 0 };
+  const deliveryPrice = Number(prices[body.deliveryMethod] || 0);
   const total = (product.price || 0) * quantity + deliveryPrice;
 
   const order = new Order({

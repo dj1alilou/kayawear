@@ -166,9 +166,11 @@ router.delete('/categories/:id', ah(async (req, res) => {
 /* ---------- wilayas + delivery prices ---------- */
 function wilayaFields(body) {
   const name = text(body.name, 'Wilaya name', 60);
-  const deliveryPrice = body.deliveryPrice === '' || body.deliveryPrice == null ? 0 : Number(body.deliveryPrice);
-  if (!Number.isInteger(deliveryPrice) || deliveryPrice < 0 || deliveryPrice > 1000000) fail('Delivery price must be a whole number in DA');
-  return { name, deliveryPrice };
+  const home = body.deliveryPriceHome === '' || body.deliveryPriceHome == null ? 0 : Number(body.deliveryPriceHome);
+  const office = body.deliveryPriceOffice === '' || body.deliveryPriceOffice == null ? 0 : Number(body.deliveryPriceOffice);
+  if (!Number.isInteger(home) || home < 0 || home > 1000000) fail('Home delivery price must be a whole number in DA');
+  if (!Number.isInteger(office) || office < 0 || office > 1000000) fail('Office delivery price must be a whole number in DA');
+  return { name, deliveryPrices: { home, office } };
 }
 
 router.get('/wilayas', ah(async (req, res) => {
