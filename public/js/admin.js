@@ -1,4 +1,5 @@
 /* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). */
+console.log('admin.js loaded');
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUS = { new: 'New', confirmed: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -188,4 +189,4 @@ function heroForm() {
   });
 }
 
-boot().then(() => { if (!D) showLogin(); });
+boot().then(() => { console.log('boot completed, D:', D); if (!D) showLogin(); });
