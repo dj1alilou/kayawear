@@ -1,5 +1,5 @@
-/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216 */
-console.log('ADMIN.JS LOADED - v20241216');
+/* Owner dashboard. Talks to /api/admin/* (protected by the login cookie). v20241216-2 */
+console.log('ADMIN.JS LOADED - v20241216-2');
 console.log('admin.js loaded');
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -38,7 +38,7 @@ function attachFormHandler() {
   const pw = document.getElementById('pw');
   const lerr = document.getElementById('lerr');
   if (!btn || !pw || !lerr) {
-    console.error('Login elements not found!');
+    console.error('Login elements not found!', { btn, pw, lerr });
     return;
   }
   console.log('Login button found, attaching click handler');
@@ -132,7 +132,7 @@ function categories() {
     <div class="p-3"><div class="font-medium">${esc(c.en)}</div><div class="text-xs text-caramel">${D.products.filter((p) => p.categoryId === c.id).length} pieces</div>
     <div class="mt-3 flex gap-2"><button data-ce="${c.id}" class="dbtn dbtn-line flex-1">Edit</button><button data-cd="${c.id}" class="dbtn dbtn-red">Delete</button></div></div></article>`).join('')}</div>`;
   document.querySelectorAll('[data-ce]').forEach((b) => (b.onclick = () => categoryForm(cat(b.dataset.ce))));
-  document.queryquestAll('[data-cd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/categories/' + b.dataset.cd); D.categories = D.categories.filter((c) => c.id !== b.dataset.cd); render(); }, 'Category deleted')));
+  document.querySelectorAll('[data-cd]').forEach((b) => (b.onclick = () => run(async () => { await api('DELETE', '/categories/' + b.dataset.cd); D.categories = D.categories.filter((c) => c.id !== b.dataset.cd); render(); }, 'Category deleted')));
 }
 
 function feedback() {

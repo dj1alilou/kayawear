@@ -52,7 +52,12 @@ const Settings = mongoose.model('Settings', settingsSchema);
 
 async function connect() {
   try {
-    await mongoose.connect(MONGODB_URI);
+    await mongoose.connect(MONGODB_URI, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      family: 4,
+    });
     console.log('MongoDB connected successfully');
   } catch (e) {
     console.error('MongoDB connection failed:', e.message);
