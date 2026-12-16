@@ -81,7 +81,8 @@
 </footer>
 
 <div id="picModal" class="fixed inset-0 z-[90] grid place-items-center bg-ink/95 p-4" hidden>
-  <div class="max-w-4xl max-h-[85svh] overflow-y-auto rounded-2xl bg-beige p-6 text-center">
+  <div class="relative max-w-4xl max-h-[85svh] overflow-y-auto rounded-2xl bg-beige p-6 text-center">
+    <button id="picClose" class="absolute right-3 top-3 size-10 cursor-pointer rounded-full bg-ink/70 text-2xl text-cream" aria-label="Close">×</button>
     <h2 id="picModalTitle" class="font-display text-2xl font-semibold"></h2>
     <div id="picModalImgs" class="my-6">
       <div class="mx-auto max-w-md"><img id="picMain" src="" alt="" class="max-h-[60svh] w-full rounded-xl bg-beige object-contain"></div>
@@ -101,8 +102,8 @@
   </div>
 </div>
 
-<script src="/js/wilayas.js?v=20241216-8"></script>
-<script src="/js/site.js?v=20241216-8"></script>
+<script src="/js/wilayas.js?v=20241216-9"></script>
+<script src="/js/site.js?v=20241216-9"></script>
 </body>
 </html>
 // cache bust 12/16/2026 05:29:42

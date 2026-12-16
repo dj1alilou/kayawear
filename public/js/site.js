@@ -67,6 +67,9 @@ function showProductModal(id) {
   $('#picModal').hidden = false;
 }
 $('#picOrder').onclick = () => { $('#picModal').hidden = true; if (modalProd) choose(modalProd.id); else $('#order').scrollIntoView(); };
+const closePic = () => ($('#picModal').hidden = true);
+$('#picClose').onclick = closePic;
+$('#picModal').onclick = (e) => { if (e.target.id === 'picModal') closePic(); };
 
 function renderForm() {
   const w = $('#w').value, p = $('#prod').value;
@@ -131,7 +134,7 @@ function openViewer() { const f = data.feedback[fi]; $('#vimg').src = f.image; $
 const closeViewer = () => ($('#viewer').hidden = true);
 $('#vx').onclick = closeViewer;
 $('#viewer').onclick = (e) => { if (e.target.id === 'viewer') closeViewer(); };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeViewer(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeViewer(); const pm = $('#picModal'); if (pm) pm.hidden = true; } });
 $('#vwant').onclick = () => {
   closeViewer();
   const f = data.feedback[fi]; const hit = data.products.find((p) => p.en === f.en || p.ar === f.ar);
