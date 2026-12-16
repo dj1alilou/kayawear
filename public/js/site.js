@@ -34,8 +34,8 @@ const brand = $('img[alt="KAYA wear"]').src;
 
 function renderCats() {
   if (selCat) {
-    const list = data.products.filter((p) => p.categoryId === selCat);
-    const cat = data.categories.find((c) => c.id === selCat);
+    const list = (data.products || []).filter((p) => p.categoryId === selCat);
+    const cat = (data.categories || []).find((c) => c.id === selCat);
     $('#cats').innerHTML = `<div class="col-span-full flex flex-wrap items-center gap-3">
       <button id="catBack" class="cursor-pointer rounded-full border border-sand px-4 py-1.5 text-sm transition hover:bg-beige">${L === 'ar' ? '→' : '←'} ${T[L].back}</button>
       ${cat ? `<b class="font-display text-2xl font-medium">${esc(name(cat))}</b>` : ''}</div>`
@@ -49,8 +49,8 @@ function renderCats() {
     $$('#cats [data-id]').forEach((b) => (b.onclick = () => showProductModal(b.dataset.id)));
     return;
   }
-  $('#cats').innerHTML = data.categories.map((c) => {
-    const n = data.products.filter((p) => p.categoryId === c.id).length;
+  $('#cats').innerHTML = (data.categories || []).map((c) => {
+    const n = (data.products || []).filter((p) => p.categoryId === c.id).length;
     const pic = c.cover ? `<img src="${esc(c.cover)}" alt="" class="rounded-2xl size-full object-cover transition duration-700 group-hover:scale-105">`
       : `<span class="rounded-2xl grid size-full place-items-center bg-beige"><img src="${brand}" alt="" class="w-[70%]"></span>`;
     return `<button class="group cursor-pointer text-center transition hover:-translate-y-2" data-f="${esc(c.id)}">
@@ -96,7 +96,7 @@ $('#picModal').onclick = (e) => { if (e.target.id === 'picModal') closePic(); };
 function renderForm() {
   const w = $('#w').value, p = $('#prod').value;
   $('#w').innerHTML = `<option value="">${T[L].choose}</option>` + WILAYA_LIST.map((n, i) => `<option value="${esc(n)}">${String(i + 1).padStart(2, '0')} - ${esc(n)}</option>`).join('');
-  $('#prod').innerHTML = data.products.map((x) => `<option value="${esc(x.id)}">${esc(name(x))}</option>`).join('');
+  $('#prod').innerHTML = (data.products || []).map((x) => `<option value="${esc(x.id)}">${esc(name(x))}</option>`).join('');
   $('#w').value = w;
   if (p) $('#prod').value = p;
   renderCommunes();
@@ -214,5 +214,7 @@ stage.onpointerup = stage.onpointercancel = () => (drag = false);
 addEventListener('resize', () => { buildRing(); showFlow(); });
 addEventListener('scroll', () => $('#nav').classList.toggle('bg-cream/90', scrollY > 30) || $('#nav').classList.toggle('backdrop-blur', scrollY > 30), { passive: true });
 
-fetch('/api/catalog').then((r) => r.json()).then((d) => { data = { ...d, wilayas: data.wilayas || [] }; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = data.products.find((p) => p.hero && p.visible) || data.products.find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
-fetch('/api/wilayas').then((r) => r.json()).then((ws) => { data.wilayas = ws; renderForm(); });
+const getJSON = (url, fallback) => fetch(url).then((r) => r.ok ? r.json() : fallback).then((d) => d || fallback);
+
+getJSON('/api/catalog', { categories: [], products: [], feedback: [] }).then((d) => { data = { ...d, wilayas: data.wilayas || [] }; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = (data.products || []).find((p) => p.hero && p.visible) || (data.products || []).find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
+getJSON('/api/wilayas', []).then((ws) => { data.wilayas = ws; renderForm(); });
