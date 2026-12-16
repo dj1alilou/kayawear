@@ -29,3 +29,14 @@
   .dbtn-line { @apply bg-white text-brown ring-1 ring-sand hover:bg-beige; }
   .dbtn-red { @apply bg-white text-red-800 ring-1 ring-red-200 hover:bg-red-50; }
 }
+
+/* intro splash: name fades in, then the whole overlay fades out over the site.
+   CSS-only fade-out (forwards) so the site is never blocked if JS fails. */
+@keyframes intro-name { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+#introName { animation: intro-name .9s ease both; }
+#intro { animation: intro-out .6s ease 1.5s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  #introName { animation: none; }
+  #intro { animation: none; display: none; }
+}
