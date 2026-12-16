@@ -1,5 +1,5 @@
 const express = require('express');
-const { Category, Wilaya, Product, Feedback, Order, Settings, id } = require('../store');
+const { Category, Wilaya, Product, Feedback, Order, Settings, id, FALLBACK_CATEGORIES, FALLBACK_PRODUCTS, FALLBACK_FEEDBACK, FALLBACK_WILAYAS } = require('../store');
 const { limit } = require('../auth');
 const { fail, text } = require('../validate');
 const WILAYA_LIST = require('../../public/js/wilayas');
@@ -10,17 +10,28 @@ const router = express.Router();
 const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 router.get('/catalog', ah(async (req, res) => {
-  const [categories, products, feedback, settings] = await Promise.all([
-    Category.find().sort({ order: 1 }).lean(),
-    Product.find({ visible: true }).lean(),
-    Feedback.find().lean(),
-    Settings.findOne().lean(),
-  ]);
+  let categories, products, feedback, settings;
+  try {
+    [categories, products, feedback, settings] = await Promise.all([
+      Category.find().sort({ order: 1 }).lean(),
+      Product.find({ visible: true }).lean(),
+      Feedback.find().lean(),
+      Settings.findOne().lean(),
+    ]);
+  } catch (e) {
+    // MongoDB unavailable: serve static seed data so the shop still loads
+    return res.json({ categories: FALLBACK_CATEGORIES, products: FALLBACK_PRODUCTS, feedback: FALLBACK_FEEDBACK, heroImage: null });
+  }
   res.json({ categories, products, feedback, heroImage: settings ? settings.heroImage : null });
 }));
 
 router.get('/wilayas', ah(async (req, res) => {
-  const wilayas = await Wilaya.find().sort({ name: 1 }).lean();
+  let wilayas;
+  try {
+    wilayas = await Wilaya.find().sort({ name: 1 }).lean();
+  } catch (e) {
+    return res.json(FALLBACK_WILAYAS);
+  }
   res.json(wilayas.map((w) => ({ id: w.id, name: w.name, deliveryPrices: w.deliveryPrices || { home: 0, office: 0 } })));
 }));
 

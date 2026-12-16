@@ -8,6 +8,14 @@ const WILAYAS_TEXT = require('../public/js/wilayas');
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/kaya-store';
 
+// Static fallback data served when MongoDB is unavailable (e.g. Vercel serverless
+// with no MONGODB_URI set, or a paused Atlas free-tier cluster).
+const seed = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8'));
+const FALLBACK_CATEGORIES = (seed.categories || []).map((c) => ({ id: c.id, ar: c.ar, en: c.en, cover: c.cover || '', order: c.order || 0 }));
+const FALLBACK_PRODUCTS = (seed.products || []).map((p) => ({ id: p.id, categoryId: p.categoryId, en: p.en, price: p.price, image: p.image, images: p.images || [p.image].filter(Boolean), visible: p.visible !== false, featured: p.featured === true, hero: p.hero === true }));
+const FALLBACK_FEEDBACK = (seed.feedback || []).map((f) => ({ id: f.id, image: f.image, ar: f.ar, en: f.en }));
+const FALLBACK_WILAYAS = WILAYAS_TEXT.map((n, i) => ({ id: String(i + 1).padStart(2, '0'), name: n, deliveryPrices: { home: 0, office: 0 } }));
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -64,7 +72,7 @@ async function connect() {
   try {
     await mongoose.connect(MONGODB_URI, {
       maxPoolSize: 10,
-      serverSelectionTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       family: 4,
     });
@@ -140,4 +148,4 @@ async function setHeroImage(url) {
   return s.heroImage;
 }
 
-module.exports = { connect, Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage };
+module.exports = { connect, Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage, FALLBACK_CATEGORIES, FALLBACK_PRODUCTS, FALLBACK_FEEDBACK, FALLBACK_WILAYAS };
