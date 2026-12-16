@@ -23,8 +23,8 @@ if (introEl) {
   else { document.body.style.overflow = 'hidden'; setTimeout(hideIntro, 2300); introEl.onclick = hideIntro; }
 }
 const T = {
-  ar: { nCat: 'الأقسام', nCol: 'القطع', nFb: 'آراء الزبائن', nOrd: 'اطلبي الآن', intro: 'قطع مختارة بذوق، تصلك أينما كنت في 58 ولاية.', see: 'اكتشفي الأقسام', catH: 'تسوقي حسب القسم', catP: 'اختاري القسم لتشاهدي قطعه.', back: 'كل الأقسام', colH: 'قطعنا', colP: 'اضغطي على أي قطعة لإضافتها إلى طلبك.', all: 'الكل', one: 'قطعة', many: 'قطع', soon: 'قريباً', soonP: 'قطع جديدة في التحضير', fbH: 'رأيكم يهمنا', fbP: 'زبائننا بقطع KAYA. اسحبي، ثم اضغطي على الصورة.', want: 'أريد هذه القطعة', howH: 'كيف تطلبين', s1: 'اختاري قطعتك', s1p: 'من هنا أو من منشوراتنا على إنستغرام.', s2: 'املئي الاستمارة', s2p: 'نستلم طلبك مباشرة ونتصل بك لتأكيده.', s3: 'استلمي طردك', s3p: 'التوصيل متوفر إلى 58 ولاية.', ordH: 'طلبك', ordP: 'نؤكد السعر والمقاسات معك بالهاتف.', fN: 'الاسم الكامل', fT: 'رقم الهاتف', fW: 'الولاية', fM: 'بلدية الولاية', fP: 'القطعة', fC: 'اللون', fD: 'طريقة التوصيل', fS: 'المقاس (أو الطول والوزن)', fQ: 'الكمية', fB: 'أرسلي الطلب', choose: 'اختاري ولايتك', sending: 'جارٍ الإرسال...', done: 'وصلنا طلبك رقم', done2: 'سنتصل بك قريباً.', err: 'تعذر إرسال الطلب. حاولي مجدداً.', ship: 'التوصيل إلى 58 ولاية', da: 'دج' },
-  en: { nCat: 'Categories', nCol: 'Pieces', nFb: 'Feedback', nOrd: 'Order now', intro: 'Carefully chosen pieces, delivered to all 58 wilayas.', see: 'Discover the categories', catH: 'Shop by category', catP: 'Choose a category to see its pieces.', back: 'All categories', colH: 'Our pieces', colP: 'Tap a piece to add it to your order.', all: 'All', one: 'piece', many: 'pieces', soon: 'Coming soon', soonP: 'New pieces are on the way', fbH: 'Your feedback', fbP: 'Our customers in KAYA. Swipe, then tap a photo.', want: 'I want this one', howH: 'How to order', s1: 'Pick your piece', s1p: 'From here or from our Instagram posts.', s2: 'Fill in the form', s2p: 'We receive your order right away and call you to confirm.', s3: 'Receive your parcel', s3p: 'We deliver to all 58 wilayas.', ordH: 'Your order', ordP: 'We confirm the price and sizes with you by phone.', fN: 'Full name', fT: 'Phone number', fW: 'Wilaya', fM: 'Commune', fP: 'Item', fC: 'Color', fD: 'Delivery method', fS: 'Size (or height and weight)', fQ: 'Quantity', fB: 'Send my order', choose: 'Choose your wilaya', sending: 'Sending...', done: 'We received your order number', done2: 'We will call you soon.', err: 'The order could not be sent. Please try again.', ship: 'Delivery to 58 wilayas', da: 'DA' },
+  ar: { nCat: 'الأقسام', nCol: 'القطع', nFb: 'آراء الزبائن', nOrd: 'اطلبي الآن', intro: 'قطع مختارة بذوق، تصلك أينما كنت في 58 ولاية.', see: 'اكتشفي الأقسام', catH: 'تسوقي حسب القسم', catP: 'اختاري القسم لتشاهدي قطعه.', back: 'كل الأقسام', colH: 'قطعنا', colP: 'اضغطي على أي قطعة لإضافتها إلى طلبك.', all: 'الكل', one: 'قطعة', many: 'قطع', soon: 'قريباً', soonP: 'قطع جديدة في التحضير', fbH: 'رأيكم يهمنا', fbP: 'زبائننا بقطع KAYA. اسحبي، ثم اضغطي على الصورة.', want: 'أريد هذه القطعة', howH: 'كيف تطلبين', s1: 'اختاري قطعتك', s1p: 'من هنا أو من منشوراتنا على إنستغرام.', s2: 'املئي الاستمارة', s2p: 'نستلم طلبك مباشرة ونتصل بك لتأكيده.', s3: 'استلمي طردك', s3p: 'التوصيل متوفر إلى 58 ولاية.', ordH: 'طلبك', ordP: 'نؤكد السعر والمقاسات معك بالهاتف.', fN: 'الاسم الكامل', fT: 'رقم الهاتف', fW: 'الولاية', fM: 'بلدية الولاية', fMC: 'اختر البلدية', fP: 'القطعة', fC: 'اللون', fD: 'طريقة التوصيل', fS: 'المقاس (أو الطول والوزن)', fQ: 'الكمية', fB: 'أرسلي الطلب', choose: 'اختاري ولايتك', sending: 'جارٍ الإرسال...', done: 'وصلنا طلبك رقم', done2: 'سنتصل بك قريباً.', err: 'تعذر إرسال الطلب. حاولي مجدداً.', ship: 'التوصيل إلى 58 ولاية', da: 'دج' },
+  en: { nCat: 'Categories', nCol: 'Pieces', nFb: 'Feedback', nOrd: 'Order now', intro: 'Carefully chosen pieces, delivered to all 58 wilayas.', see: 'Discover the categories', catH: 'Shop by category', catP: 'Choose a category to see its pieces.', back: 'All categories', colH: 'Our pieces', colP: 'Tap a piece to add it to your order.', all: 'All', one: 'piece', many: 'pieces', soon: 'Coming soon', soonP: 'New pieces are on the way', fbH: 'Your feedback', fbP: 'Our customers in KAYA. Swipe, then tap a photo.', want: 'I want this one', howH: 'How to order', s1: 'Pick your piece', s1p: 'From here or from our Instagram posts.', s2: 'Fill in the form', s2p: 'We receive your order right away and call you to confirm.', s3: 'Receive your parcel', s3p: 'We deliver to all 58 wilayas.', ordH: 'Your order', ordP: 'We confirm the price and sizes with you by phone.', fN: 'Full name', fT: 'Phone number', fW: 'Wilaya', fM: 'Commune', fMC: 'Choose a commune', fP: 'Item', fC: 'Color', fD: 'Delivery method', fS: 'Size (or height and weight)', fQ: 'Quantity', fB: 'Send my order', choose: 'Choose your wilaya', sending: 'Sending...', done: 'We received your order number', done2: 'We will call you soon.', err: 'The order could not be sent. Please try again.', ship: 'Delivery to 58 wilayas', da: 'DA' },
 };
 let L = 'en', data = { categories: [], products: [], feedback: [], wilayas: [] }; let selCat = null;
 const li = () => (L === 'ar' ? 0 : 1);
@@ -99,10 +99,20 @@ function renderForm() {
   $('#prod').innerHTML = data.products.map((x) => `<option value="${esc(x.id)}">${esc(name(x))}</option>`).join('');
   $('#w').value = w;
   if (p) $('#prod').value = p;
+  renderCommunes();
   orderSum();
 }
 
 const fmt = (n) => n.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US');
+function renderCommunes() {
+  const m = $('#m');
+  const w = $('#w').value;
+  const cur = m.value;
+  const list = COMMUNES_BY_WILAYA[w] || [];
+  m.innerHTML = `<option value="">${T[L].fMC}</option>` + list.map((n) => `<option value="${esc(n)}" ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  m.disabled = !list.length;
+  if (!list.includes(cur)) m.value = '';
+}
 function orderSum() {
   if (!data.products || !data.wilayas) return;
   const p = data.products.find((x) => x.id === $('#prod').value);
@@ -115,7 +125,7 @@ function orderSum() {
   el.textContent = `${T[L].fP}: ${fmt(price)} ${T[L].da} × ${q} · ${T[L].fD}: ${fmt(del)} ${T[L].da} · Total: ${fmt(price * q + del)} ${T[L].da}`;
 }
 $('#prod').onchange = orderSum;
-$('#w').onchange = orderSum;
+$('#w').onchange = () => { renderCommunes(); orderSum(); };
 $('#q').onchange = orderSum;
 
 function applyLang() {
