@@ -29,14 +29,11 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function loadData(attempt = 1) {
   try { return await api('GET', '/data'); }
   catch (e) {
-    if (e.status === 401) { showLogin(); throw e; }
+    if (e.status === 401) throw e;
     if (attempt < 3 && (e.status === 503 || !e.status)) {
       await delay(700 * attempt);
       return loadData(attempt + 1);
     }
-    showDbError(e.status === 503
-      ? 'The server returned 503 (database unavailable). This usually means MongoDB cannot be reached by the deployed app: check that MONGODB_URI is set correctly in Vercel and that the database/Atlas network access allows the host, then redeploy and press Retry.'
-      : (e.message || 'Could not load dashboard data.'));
     throw e;
   }
 }
@@ -44,12 +41,14 @@ async function loadData(attempt = 1) {
 async function boot() {
   try {
     D = await loadData();
+    if (!D || !Array.isArray(D.orders) || !Array.isArray(D.products) || !Array.isArray(D.categories)) throw new Error('Incomplete dashboard data');
     $('#login').hidden = true;
     $('#dbError').hidden = true;
     $('#app').hidden = false;
     render();
   } catch (e) {
     if (e.status === 401) showLogin();
+    else showDbError(e.message || 'Could not load dashboard data.');
   }
 }
 
