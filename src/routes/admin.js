@@ -178,8 +178,9 @@ router.delete('/categories/:id', ah(async (req, res) => {
 /* ---------- wilayas + delivery prices ---------- */
 function wilayaFields(body) {
   const name = text(body.name, 'Wilaya name', 60);
-  const home = body.deliveryPriceHome === '' || body.deliveryPriceHome == null ? 0 : Number(body.deliveryPriceHome);
-  const office = body.deliveryPriceOffice === '' || body.deliveryPriceOffice == null ? 0 : Number(body.deliveryPriceOffice);
+  const dp = body.deliveryPrices || {};
+  const home = dp.home === '' || dp.home == null ? 0 : Number(dp.home);
+  const office = dp.office === '' || dp.office == null ? 0 : Number(dp.office);
   if (!Number.isInteger(home) || home < 0 || home > 1000000) fail('Home delivery price must be a whole number in DA');
   if (!Number.isInteger(office) || office < 0 || office > 1000000) fail('Office delivery price must be a whole number in DA');
   return { name, deliveryPrices: { home, office } };
