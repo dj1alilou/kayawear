@@ -10,46 +10,18 @@ let D = null, tab = 'overview', orderFilter = 'all';
 async function api(method, url, body) {
   const r = await fetch('/api/admin' + url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && url !== '/login') { showLogin(); const e = new Error('Please log in'); e.status = 401; throw e; }
-  if (!r.ok) { const e = new Error(j.error || 'Request failed'); e.status = r.status; throw e; }
+  if (r.status === 401 && url !== '/login') { showLogin(); throw new Error('Please log in'); }
+  if (!r.ok) throw new Error(j.error || 'Request failed');
   return j;
 }
 function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.id); toast.id = setTimeout(() => (t.hidden = true), 2600); }
 const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message); } };
 
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
-function showDbError(message) {
-  $('#login').hidden = true;
-  $('#app').hidden = true;
-  $('#dbErrMsg').textContent = message;
-  $('#dbError').hidden = false;
-}
-const delay = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function loadData(attempt = 1) {
-  try { return await api('GET', '/data'); }
-  catch (e) {
-    if (e.status === 401) throw e;
-    if (attempt < 3 && (e.status === 503 || !e.status)) {
-      await delay(700 * attempt);
-      return loadData(attempt + 1);
-    }
-    throw e;
-  }
-}
 
 async function boot() {
-  try {
-    D = await loadData();
-    if (!D || !Array.isArray(D.orders) || !Array.isArray(D.products) || !Array.isArray(D.categories)) throw new Error('Incomplete dashboard data');
-    $('#login').hidden = true;
-    $('#dbError').hidden = true;
-    $('#app').hidden = false;
-    render();
-  } catch (e) {
-    if (e.status === 401) showLogin();
-    else showDbError(e.message || 'Could not load dashboard data.');
-  }
+  try { D = await api('GET', '/data'); } catch (e) { return; }
+  $('#login').hidden = true; $('#app').hidden = false; render();
 }
 
 // This script sits after the login form in admin.html, so the elements exist
@@ -291,6 +263,4 @@ function heroForm() {
   });
 }
 
-const dbRetry = document.getElementById('dbRetry');
-if (dbRetry) dbRetry.onclick = () => { $('#dbError').hidden = true; boot(); };
-boot();
+boot().then(() => { if (!D) showLogin(); });

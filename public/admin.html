@@ -23,15 +23,6 @@
     </form>
   </div>
 
-<!-- database unavailable: shown instead of the login form when data can't load -->
-  <div id="dbError" class="grid min-h-screen place-items-center p-5" hidden>
-    <div class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl ring-1 ring-sand/60">
-      <h1 class="mb-2 text-center font-display text-2xl font-semibold">Can't reach the database</h1>
-      <p id="dbErrMsg" class="mb-4 text-center text-sm text-caramel">The dashboard couldn't load data. This usually means MongoDB is unreachable from the deployed server.</p>
-      <button id="dbRetry" class="dbtn w-full py-3">Retry</button>
-    </div>
-  </div>
-
 <!-- app -->
 <div id="app" class="min-h-screen lg:grid lg:grid-cols-[250px_1fr]" hidden>
   <aside class="bg-ink text-beige lg:sticky lg:top-0 lg:h-screen">
@@ -59,6 +50,6 @@
 <div id="toast" class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2 text-sm text-cream shadow-lg" hidden></div>
 
 <script src="/js/wilayas.js?v=20241216-8"></script>
-<script src="/js/admin.js?v=20241216-10"></script>
+<script src="/js/admin.js?v=20241216-8"></script>
 </body>
 </html>
