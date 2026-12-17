@@ -30,7 +30,7 @@ app.use(async (req, res, next) => {
   // Read-only catalog/wilayas also skip the DB check; their route handlers
   // serve static fallback data when MongoDB is unavailable.
   const readOnlyCatalog = req.method === 'GET' && (req.path === '/api/catalog' || req.path === '/api/wilayas');
-  const needsDb = req.path.startsWith('/api/') && !readOnlyCatalog && req.path !== '/api/admin/login' && req.path !== '/api/admin/logout';
+  const needsDb = req.path.startsWith('/api/') && !readOnlyCatalog && req.path !== '/api/admin/login' && req.path !== '/api/admin/logout' && req.path !== '/api/admin/data';
   if (!needsDb) return next();
   try { await ensureDb(); next(); } catch (e) { res.status(503).json({ error: 'Database unavailable' }); }
 });

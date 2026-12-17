@@ -100,7 +100,8 @@ async function connect() {
     // migrate old flat deliveryPrice -> deliveryPrices { home, office }
     await Wilaya.updateMany(
       { deliveryPrices: { $exists: false }, deliveryPrice: { $exists: true } },
-      [{ $set: { deliveryPrices: { home: '$deliveryPrice', office: '$deliveryPrice' } } }]
+      [{ $set: { deliveryPrices: { home: '$deliveryPrice', office: '$deliveryPrice' } } }],
+      { updatePipeline: true }
     );
   }
 }

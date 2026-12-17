@@ -1,5 +1,5 @@
 const express = require('express');
-const { Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage } = require('../store');
+const { Category, Wilaya, Product, Feedback, Order, Settings, id, saveImage, dropImage, getHeroImage, setHeroImage, FALLBACK_CATEGORIES, FALLBACK_WILAYAS, FALLBACK_PRODUCTS, FALLBACK_FEEDBACK } = require('../store');
 const { limit } = require('../auth');
 const { fail, text } = require('../validate');
 
@@ -33,14 +33,26 @@ router.post('/logout', (req, res) => { require('../auth').logout(res); res.json(
 router.use(require('../auth').requireAdmin);
 
 router.get('/data', ah(async (req, res) => {
-  const [categories, wilayas, products, feedback, orders, heroImage] = await Promise.all([
-    Category.find().sort({ order: 1 }).lean(),
-    Wilaya.find().sort({ name: 1 }).lean(),
-    Product.find().lean(),
-    Feedback.find().lean(),
-    Order.find().lean(),
-    getHeroImage(),
-  ]);
+  let categories, wilayas, products, feedback, orders, heroImage;
+  try {
+    [categories, wilayas, products, feedback, orders, heroImage] = await Promise.all([
+      Category.find().sort({ order: 1 }).lean(),
+      Wilaya.find().sort({ name: 1 }).lean(),
+      Product.find().lean(),
+      Feedback.find().lean(),
+      Order.find().lean(),
+      getHeroImage(),
+    ]);
+  } catch (e) {
+    // MongoDB unreachable: serve static seed data so the dashboard stays
+    // readable (mutations still fail until the database is back).
+    categories = FALLBACK_CATEGORIES;
+    wilayas = FALLBACK_WILAYAS;
+    products = FALLBACK_PRODUCTS;
+    feedback = FALLBACK_FEEDBACK;
+    orders = [];
+    heroImage = null;
+  }
   res.json({ categories, wilayas, products, feedback, orders, heroImage });
 }));
 
