@@ -96,7 +96,7 @@ function overview() {
 function orders() {
   const list = D.orders.filter((o) => orderFilter === 'all' || o.status === orderFilter);
   $('#view').innerHTML = `<div class="mb-4 flex flex-wrap gap-2">${[['all', 'All'], ...Object.entries(STATUS)].map(([k, n]) => `<button data-of="${k}" class="cursor-pointer rounded-full px-4 py-1.5 text-sm ${k === orderFilter ? 'bg-brown text-cream' : 'bg-white ring-1 ring-sand hover:bg-beige'}">${n}</button>`).join('')}</div>
-  <div class="space-y-3">${list.map((o) => `<article class="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand/50 sm:flex-row sm:items-center">
+  <div class="space-y-3">${list.map((o) => `<article data-oid="${o.id}" class="cursor-pointer flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand/50 sm:flex-row sm:items-center">
     ${photo(o.image, 'size-20 shrink-0 rounded-xl')}
     <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><b>#${o.number}</b><span class="font-medium">${esc(o.name)}</span><span class="text-xs text-caramel">${when(o.createdAt)}</span></div>
       <div class="text-sm">${esc(o.productName)}${o.size ? ' · ' + esc(o.size) : ''}${o.quantity ? ' · ' + o.quantity + '×' : ''}${o.price ? ' · ' + money(o.price) : ''}${o.deliveryPrice ? ' · del. ' + money(o.deliveryPrice) : ''}${o.total ? ' · total ' + money(o.total) : ''}</div>
@@ -106,6 +106,33 @@ function orders() {
   document.querySelectorAll('[data-of]').forEach((b) => (b.onclick = () => { orderFilter = b.dataset.of; render(); }));
   document.querySelectorAll('[data-os]').forEach((s) => (s.onchange = () => run(async () => { const o = await api('PATCH', '/orders/' + s.dataset.os, { status: s.value }); Object.assign(D.orders.find((x) => x.id === o.id), o); render(); }, 'Status saved')));
   document.querySelectorAll('[data-od]').forEach((b) => (b.onclick = () => { if (b.dataset.sure) run(async () => { await api('DELETE', '/orders/' + b.dataset.od); D.orders = D.orders.filter((o) => o.id !== b.dataset.od); render(); }, 'Order deleted'); else { b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(render, 3000); } }));
+  $$('[data-oid]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('[data-od]') || e.target.closest('[data-os]')) return; openOrder(el.dataset.oid); }));
+}
+
+function openOrder(id) {
+  const o = D.orders.find((x) => x.id === id);
+  if (!o) return;
+  $('#omNumber').textContent = `Order #${o.number}`;
+  $('#omBody').innerHTML = `
+    <div><span class="font-medium">Customer:</span> ${esc(o.name)}</div>
+    <div><span class="font-medium">Phone:</span> <a href="tel:${esc(o.phone)}" class="text-brown underline">${esc(o.phone)}</a></div>
+    <div><span class="font-medium">Product:</span> ${esc(o.productName)}${o.size ? ` · ${esc(o.size)}` : ''}${o.quantity ? ` · ${o.quantity}×` : ''}</div>
+    <div><span class="font-medium">Price:</span> ${money(o.price)} · <span class="font-medium">Delivery:</span> ${money(o.deliveryPrice)} · <span class="font-medium">Total:</span> ${money(o.total)}</div>
+    <div><span class="font-medium">Wilaya:</span> ${esc(o.wilaya)}${o.commune ? ` · ${esc(o.commune)}` : ''}</div>
+    <div><span class="font-medium">Delivery method:</span> ${esc(o.deliveryMethod || '-')}</div>
+    <div><span class="font-medium">Status:</span> <span class="font-medium text-caramel">${STATUS[o.status]}</span></div>
+    <div><span class="font-medium">Ordered:</span> ${when(o.createdAt)}</div>
+    ${o.image ? `<div class="mt-3"><img src="${esc(o.image)}" alt="" class="rounded-lg w-full aspect-[3/4] object-cover"></div>` : ''}
+  `;
+  $('#omDelete').onclick = async () => {
+    if (!confirm('Delete this order?')) return;
+    await api('DELETE', '/orders/' + o.id);
+    D.orders = D.orders.filter((x) => x.id !== o.id);
+    $('#orderModal').hidden = true;
+    render();
+    toast('Order deleted');
+  };
+  $('#orderModal').hidden = false;
 }
 
 function products() {
@@ -264,3 +291,7 @@ function heroForm() {
 }
 
 boot().then(() => { if (!D) showLogin(); });
+
+$('#omClose').onclick = () => ($('#orderModal').hidden = true);
+$('#omCloseBtn').onclick = () => ($('#orderModal').hidden = true);
+$('#orderModal').onclick = (e) => { if (e.target.id === 'orderModal') $('#orderModal').hidden = true; };
