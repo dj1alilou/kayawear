@@ -13,6 +13,11 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   scrollTo(0, 0);
   addEventListener('load', () => scrollTo(0, 0), { once: true }); // beat any late anchor jump
 }
+// quick refresh on first open to pick up latest data
+if (!sessionStorage.getItem('kaya:refreshed')) {
+  sessionStorage.setItem('kaya:refreshed', '1');
+  location.reload();
+}
 
 // intro splash: name animates in (CSS), then remove the overlay after it
 // fades out. Tapping skips; reduced-motion users never see it.
