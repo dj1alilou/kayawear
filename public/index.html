@@ -87,6 +87,15 @@
   </div>
 </footer>
 
+<div id="orderModal" class="fixed inset-0 z-[100] grid place-items-center bg-ink/90 p-4" hidden>
+  <div class="max-w-md bg-cream rounded-2xl p-8 text-center shadow-2xl border border-sand">
+    <div class="mb-4 text-brown text-4xl">✓</div>
+    <h2 class="font-display text-2xl font-semibold text-ink mb-2">Order received</h2>
+    <p id="orderMsg" class="text-caramel mb-6 text-sm leading-relaxed">Thank you for your order. We will call you soon to confirm.</p>
+    <button id="orderOk" class="btn w-full">OK</button>
+  </div>
+</div>
+
 <div id="picModal" class="fixed inset-0 z-[90] grid place-items-center bg-ink/95 p-4" hidden>
   <div class="relative max-w-4xl max-h-[85svh] overflow-y-auto rounded-2xl bg-beige p-6 text-center">
     <button id="picClose" class="absolute right-3 top-3 size-10 cursor-pointer rounded-full bg-ink/70 text-2xl text-cream" aria-label="Close">×</button>

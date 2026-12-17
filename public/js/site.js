@@ -151,11 +151,13 @@ $('#f').onsubmit = async (e) => {
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
-    msg.textContent = `${T[L].done} #${j.number}. ${T[L].done2}`;
     $('#f').reset(); renderForm();
+    $('#orderMsg').textContent = `${T[L].done} #${j.number}. ${T[L].done2}`;
+    $('#orderModal').hidden = false;
   } catch (err) { msg.textContent = err.message || T[L].err; }
   btn.disabled = false;
 };
+$('#orderOk').onclick = () => ($('#orderModal').hidden = true);
 
 /* ----- feedback coverflow + viewer ----- */
 let fi = 0, sx = null, swiped = false;
