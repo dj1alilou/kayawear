@@ -216,5 +216,5 @@ addEventListener('scroll', () => $('#nav').classList.toggle('bg-cream/90', scrol
 
 const getJSON = (url, fallback) => fetch(url).then((r) => r.ok ? r.json() : fallback).then((d) => d || fallback);
 
-getJSON('/api/catalog', { categories: [], products: [], feedback: [] }).then((d) => { data = { ...d, wilayas: data.wilayas || [] }; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = (data.products || []).find((p) => p.hero && p.visible) || (data.products || []).find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp && src) hp.src = src; });
+getJSON('/api/catalog', { categories: [], products: [], feedback: [] }).then((d) => { data = { ...d, wilayas: data.wilayas || [] }; applyLang(); buildRing(); buildFlow(); const hp = $('#heroimg'); const heroP = (data.products || []).find((p) => p.hero && p.visible) || (data.products || []).find((p) => p.visible); const src = data.heroImage || (heroP && heroP.image); if (hp) { if (src) hp.src = src; hp.style.opacity = '1'; } });
 getJSON('/api/wilayas', []).then((ws) => { data.wilayas = ws; renderForm(); });
