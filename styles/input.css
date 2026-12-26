@@ -15,7 +15,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; overflow-x: clip; }
-  body { @apply bg-cream text-ink font-light; }
+  body { @apply bg-cream text-ink font-light; overflow-x: hidden; }
   :focus-visible { outline: 1.5px solid var(--color-caramel); outline-offset: 3px; }
 }
 
