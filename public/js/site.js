@@ -31,8 +31,14 @@ const name = (o) => o.en;
 const price = (p) => (p.price ? `${p.price.toLocaleString(L === 'ar' ? 'ar-DZ' : 'en-US')} ${T[L].da}` : '');
 const brand = $('img[alt="KAYA wear"]').src;
 
+let catFilter = '';
 function renderCats() {
-  const list = (data.products || []);
+  const sel = $('#catFilter');
+  if (sel) {
+    sel.innerHTML = `<option value="">${T[L].all}</option>` + (data.categories || []).map((c) => `<option value="${esc(c.id)}">${esc(name(c))}</option>`).join('');
+    sel.value = catFilter;
+  }
+  const list = catFilter ? (data.products || []).filter((p) => p.categoryId === catFilter) : (data.products || []);
   $('#cats').innerHTML = list.map((p) => `<button class="cursor-pointer bg-cream p-2 pb-4 text-center transition hover:-translate-y-1.5 hover:shadow-xl" data-id="${esc(p.id)}">
     <span class="block aspect-[3/3.9] overflow-hidden"><img src="${esc(p.image)}" alt="" loading="lazy" class="size-full object-cover"></span>
     <b class="mt-3 block font-display text-xl font-medium leading-tight">${esc(name(p))}</b>
@@ -118,7 +124,7 @@ function applyLang() {
   $('#vwant').textContent = T[L].want;
   renderCats(); renderForm(); showFlow();
 }
-$('#lang').onclick = () => { L = L === 'ar' ? 'en' : 'ar'; applyLang(); };
+const cf = $('#catFilter'); if (cf) cf.onchange = () => { catFilter = cf.value; renderCats(); };
 
 $('#f').onsubmit = async (e) => {
   e.preventDefault();
