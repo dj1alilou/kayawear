@@ -32,32 +32,13 @@ const price = (p) => (p.price ? `${p.price.toLocaleString(L === 'ar' ? 'ar-DZ' :
 const brand = $('img[alt="KAYA wear"]').src;
 
 function renderCats() {
-  if (selCat) {
-    const list = (data.products || []).filter((p) => p.categoryId === selCat);
-    const cat = (data.categories || []).find((c) => c.id === selCat);
-    $('#cats').innerHTML = `<div class="col-span-full flex flex-wrap items-center gap-3">
-      <button id="catBack" class="cursor-pointer rounded-full border border-sand px-4 py-1.5 text-sm transition hover:bg-beige">${L === 'ar' ? '→' : '←'} ${T[L].back}</button>
-      ${cat ? `<b class="font-display text-2xl font-medium">${esc(name(cat))}</b>` : ''}</div>`
-      + list.map((p) => `<button class="cursor-pointer rounded-md bg-cream p-2 pb-4 text-center transition hover:-translate-y-1.5 hover:shadow-xl" data-id="${esc(p.id)}">
-      <span class="block aspect-[3/3.9] overflow-hidden rounded-sm"><img src="${esc(p.image)}" alt="" loading="lazy" class="size-full object-cover"></span>
-      <b class="mt-3 block font-display text-xl font-medium leading-tight">${esc(name(p))}</b>
-      ${p.price ? `<div class="mt-1 text-sm text-brown">${esc(price(p))}</div>` : ''}</button>`).join('')
-      || '<p class="text-brown">No pieces in this category.</p>';
-    const back = $('#catBack');
-    if (back) back.onclick = () => { selCat = null; renderCats(); };
-    $$('#cats [data-id]').forEach((b) => (b.onclick = () => showProductModal(b.dataset.id)));
-    return;
-  }
-  $('#cats').innerHTML = (data.categories || []).map((c) => {
-    const n = (data.products || []).filter((p) => p.categoryId === c.id).length;
-    const pic = c.cover ? `<img src="${esc(c.cover)}" alt="" class="rounded-2xl size-full object-cover transition duration-700 group-hover:scale-105">`
-      : `<span class="rounded-2xl grid size-full place-items-center bg-beige"><img src="${brand}" alt="" class="w-[70%]"></span>`;
-    return `<button class="group cursor-pointer text-center transition hover:-translate-y-2" data-f="${esc(c.id)}">
-      <span class="rounded-2xl block aspect-[3/4.4] overflow-hidden">${pic}</span>
-      <b class="mt-3 block font-display text-2xl font-medium">${esc(name(c))}</b>
-      <small class="text-caramel">${n ? `${n} ${n > 1 ? T[L].many : T[L].one}` : T[L].soon}</small></button>`;
-  }).join('');
-  $$('#cats [data-f]').forEach((b) => (b.onclick = () => { selCat = b.dataset.f; renderCats(); }));
+  const list = (data.products || []);
+  $('#cats').innerHTML = list.map((p) => `<button class="cursor-pointer bg-cream p-2 pb-4 text-center transition hover:-translate-y-1.5 hover:shadow-xl" data-id="${esc(p.id)}">
+    <span class="block aspect-[3/3.9] overflow-hidden"><img src="${esc(p.image)}" alt="" loading="lazy" class="size-full object-cover"></span>
+    <b class="mt-3 block font-display text-xl font-medium leading-tight">${esc(name(p))}</b>
+    ${p.price ? `<div class="mt-1 text-sm text-brown">${esc(price(p))}</div>` : ''}</button>`).join('')
+    || '<p class="text-brown">No pieces.</p>';
+  $$('#cats [data-id]').forEach((b) => (b.onclick = () => showProductModal(b.dataset.id)));
 }
 
 function choose(id) {
@@ -163,7 +144,7 @@ let fi = 0, sx = null, swiped = false;
 const flow = $('#flow');
 const mod = (n) => (n + data.feedback.length) % data.feedback.length;
 function buildFlow() {
-  flow.innerHTML = data.feedback.map((f) => `<button type="button" class="absolute left-1/2 top-2 h-[390px] w-[220px] -ml-[110px] cursor-pointer overflow-hidden rounded-xl transition duration-700 sm:h-[470px] sm:w-[270px] sm:-ml-[135px]"><img src="${esc(f.image)}" alt="" class="size-full object-cover" style="pointer-events:none"></button>`).join('');
+  flow.innerHTML = data.feedback.map((f) => `<button type="button" class="absolute left-1/2 top-2 h-[390px] w-[220px] -ml-[110px] cursor-pointer overflow-hidden transition duration-700 sm:h-[470px] sm:w-[270px] sm:-ml-[135px]"><img src="${esc(f.image)}" alt="" class="size-full object-cover" style="pointer-events:none"></button>`).join('');
   [...flow.children].forEach((c, i) => (c.onclick = () => { if (swiped) return; if (i === fi) openViewer(); else { fi = i; showFlow(); } }));
   fi = 0; showFlow();
 }
